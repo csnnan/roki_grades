@@ -15,7 +15,8 @@ try {
 } catch (Failure $e) {
     Page::go('index.php', $e->getMessage());
 }
-Page::show('home', ['terms' => Terms::all(), 'term' => $term, 'can' => $can, 'menu' => Rights::menu($can, ''), 'students' => Access::family(),
+$menu = Rights::menu($can, '');
+Page::show('home', ['terms' => Terms::all(), 'term' => $term, 'can' => $can, 'menu' => $menu, 'setup' => $menu ? Terms::setup($term) : [], 'students' => Access::family(),
     'pending' => Bindings::reason(Access::uid()),
     'courses' => $term ? Courses::of_teacher((int)$term['id'], Access::uid()) : [],
     'classes' => $term ? Classes::of_homeroom((int)$term['id'], Access::uid()) : [],

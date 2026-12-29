@@ -1,15 +1,17 @@
-<{if $rg.menu}><details class="rg-setup"<{if !$rg.term}> open<{/if}>>
-<summary id="rg-setup-title"><{$smarty.const._MD_ROKIGRADES_SETUP_TITLE}></summary>
+<{if $rg.menu}>
+<details class="rg-setup"<{if $rg.setup.open}> open<{/if}>>
+<summary id="rg-setup-title">
+<span class="rg-setup-lead"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span class="rg-setup-heading"><{$smarty.const._MD_ROKIGRADES_SETUP_TITLE}></span></span>
+<span class="rg-setup-meta"><span class="rg-setup-count"><{$rg.setup.count|string_format:$smarty.const._MD_ROKIGRADES_SETUP_COUNT}></span><{if $rg.setup.open}><span class="rg-setup-status"><{$smarty.const._MD_ROKIGRADES_STATE_INCOMPLETE}></span><{/if}><span class="rg-setup-toggle" aria-hidden="true"></span></span>
+</summary>
+<div class="rg-setup-body">
+<div class="rg-setup-bar rg-p-<{$rg.setup.count}>" aria-hidden="true"><span></span></div>
 <p class="rg-setup-intro"><{$smarty.const._MD_ROKIGRADES_SETUP_INTRO}></p>
 <ol class="rg-steps">
-<li<{if $rg.term}> class="done"<{else}> class="current"<{/if}>><a href="<{$rg_base}>terms.php"><span class="rg-step-no" aria-hidden="true"><{if $rg.term}>✓<{else}>1<{/if}></span><span><strong><{$smarty.const._MD_ROKIGRADES_SETUP_1}></strong><small><{$smarty.const._MD_ROKIGRADES_SETUP_1_HELP}><{if $rg.term}>（<{$smarty.const._MD_ROKIGRADES_SETUP_DONE}>）<{else}>（<{$smarty.const._MD_ROKIGRADES_SETUP_FIRST}>）<{/if}></small></span></a></li>
-<li><a href="<{$rg_base}>roster.php"><span class="rg-step-no" aria-hidden="true">2</span><span><strong><{$smarty.const._MD_ROKIGRADES_SETUP_2}></strong><small><{$smarty.const._MD_ROKIGRADES_SETUP_2_HELP}></small></span></a></li>
-<li><a href="<{$rg_base}>courses.php"><span class="rg-step-no" aria-hidden="true">3</span><span><strong><{$smarty.const._MD_ROKIGRADES_SETUP_3}></strong><small><{$smarty.const._MD_ROKIGRADES_SETUP_3_HELP}></small></span></a></li>
-<li><a href="<{$rg_base}>subjects.php"><span class="rg-step-no" aria-hidden="true">4</span><span><strong><{$smarty.const._MD_ROKIGRADES_SETUP_4}></strong><small><{$smarty.const._MD_ROKIGRADES_SETUP_4_HELP}></small></span></a></li>
-<li><a href="<{$rg_base}>permissions.php"><span class="rg-step-no" aria-hidden="true">5</span><span><strong><{$smarty.const._MD_ROKIGRADES_SETUP_5}></strong><small><{$smarty.const._MD_ROKIGRADES_SETUP_5_HELP}></small></span></a></li>
-<li><a href="<{$rg_base}>notices.php"><span class="rg-step-no" aria-hidden="true">6</span><span><strong><{$smarty.const._MD_ROKIGRADES_SETUP_6}></strong><small><{$smarty.const._MD_ROKIGRADES_SETUP_6_HELP}></small></span></a></li>
-</ol>
-<p class="rg-setup-note"><{$smarty.const._MD_ROKIGRADES_SETUP_NOTE}></p>
+<{foreach $rg.setup.steps as $s}><li class="<{$s.state}>"><a href="<{$rg_base}><{$s.path}>"><span class="rg-step-top"><span class="rg-step-no" aria-hidden="true"><{if $s.state == 'done'}>✓<{else}><{$s.no}><{/if}></span><strong><{$s.name}></strong><span class="rg-step-tag"><{if $s.state == 'done'}><{$smarty.const._MD_ROKIGRADES_SETUP_DONE}><{elseif $s.state == 'current'}><{$smarty.const._MD_ROKIGRADES_SETUP_FIRST}><{elseif $s.state == 'check'}><{$smarty.const._MD_ROKIGRADES_SETUP_CHECK}><{else}><{$smarty.const._MD_ROKIGRADES_STATE_INCOMPLETE}><{/if}></span></span><small><{$s.help}></small></a></li>
+<{/foreach}></ol>
+<p class="rg-setup-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><{$smarty.const._MD_ROKIGRADES_SETUP_NOTE}></span></p>
+</div>
 </details><{/if}>
 <{if $rg.students}>
 <section class="rg-section" aria-labelledby="rg-home-students">

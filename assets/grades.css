@@ -373,7 +373,6 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 /* 目前一步加橘框；其餘不調透明度，以免文字對比低於 4.5:1。 */
 .rg .rg-seq li:has(.rg-todo){outline:3px solid #f59e0b;outline-offset:2px}
 .rg .rg-seq li:has(.rg-todo)~li{outline:none}
-.rg .rg-steps li.done+li{outline:3px solid #f59e0b;outline-offset:2px;border-radius:12px}
 
 /* 第三輪 P0+P1：警告突出、說明可讀。 */
 .rg .rg-legend+p{background:#fff7e8;border-left:6px solid #f59e0b;border-radius:0 10px 10px 0;padding:.7rem 1rem;color:#4a3505}
@@ -391,6 +390,59 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 
 /* 鍵盤移動時，欄位不被黏在底部的儲存鈕蓋住。 */
 .rg form :is(input,select,textarea,button,a){scroll-margin-bottom:6rem}
+
+/* 2026-12-29 第一次設定引導卡片美化：未完成前預設展開、清楚進度與 3×2 對稱步驟卡。 */
+.rg .rg-setup{background:linear-gradient(135deg,#fffaf0 0%,#f2faf4 100%);border:1.5px solid #e6cfa0;border-radius:16px;padding:0;margin:0 0 1.35rem;box-shadow:0 4px 16px rgba(20,83,45,.07);overflow:hidden}
+.rg .rg-setup summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.75rem 1rem;flex-wrap:wrap;min-height:56px;padding:.9rem 1.2rem;cursor:pointer;transition:background .15s ease}
+.rg .rg-setup summary::-webkit-details-marker{display:none}
+.rg .rg-setup summary:hover{background:rgba(217,119,6,.07)}
+.rg .rg-setup summary:focus-visible{outline:3px solid #14532d;outline-offset:-3px;border-radius:14px}
+.rg .rg-setup[open] summary{border-bottom:1px solid #ead9b4}
+.rg .rg-setup-lead{display:inline-flex;align-items:center;gap:.65rem;min-width:0}
+.rg .rg-setup-lead i{width:2.15rem;height:2.15rem;border-radius:10px;background:linear-gradient(135deg,#14532d,#0f766e);color:#fff;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rg .rg-setup-heading{font-size:1.2rem;font-weight:800;color:#0f4023;line-height:1.3}
+.rg .rg-setup-meta{display:inline-flex;align-items:center;gap:.5rem;margin-left:auto}
+.rg .rg-setup-count{background:#fff;border:1.5px solid #c5dacb;color:#14532d;font-size:.9rem;font-weight:800;padding:.2rem .7rem;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg .rg-setup-status{background:#ffefc7;border:1px solid #e5b869;color:#7a4100;font-size:.86rem;font-weight:800;padding:.2rem .7rem;border-radius:999px;white-space:nowrap}
+.rg .rg-setup-toggle{width:2rem;height:2rem;border-radius:50%;background:#fff;border:1.5px solid #c5dacb;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rg .rg-setup-toggle::before{content:"";width:.5rem;height:.5rem;border-right:2.5px solid #14532d;border-bottom:2.5px solid #14532d;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}
+.rg .rg-setup[open] .rg-setup-toggle::before{transform:translateY(2px) rotate(-135deg)}
+.rg .rg-setup-body{padding:1rem 1.2rem 1.15rem}
+.rg .rg-setup-bar{height:8px;border-radius:999px;background:#e1ece4;overflow:hidden;margin:0 0 .8rem}
+.rg .rg-setup-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14532d,#0f766e,#14919b);transition:width .25s ease}
+.rg .rg-setup-bar.rg-p-0 span{width:4%}
+.rg .rg-setup-bar.rg-p-1 span{width:33.3%}
+.rg .rg-setup-bar.rg-p-2 span{width:66.7%}
+.rg .rg-setup-bar.rg-p-3 span{width:100%}
+.rg .rg-setup-intro{color:#33473c;margin:0 0 .95rem;font-size:.98rem;max-width:none}
+.rg .rg-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;list-style:none;padding:0;margin:0}
+.rg .rg-steps li{display:flex;min-width:0}
+.rg .rg-steps li a{display:flex;flex-direction:column;gap:.45rem;width:100%;height:100%;min-height:84px;padding:.85rem .95rem;border-radius:12px;background:#fff;border:1.5px solid #cfdcd3;color:#17301f;text-decoration:none;box-shadow:0 1px 3px rgba(15,64,35,.05);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease}
+.rg .rg-steps li a:hover{transform:translateY(-2px);border-color:#14532d;box-shadow:0 6px 16px rgba(20,83,45,.12);text-decoration:none}
+.rg .rg-steps li a:focus-visible{outline:3px solid #14532d;outline-offset:2px}
+.rg .rg-step-top{display:flex;align-items:center;gap:.55rem;width:100%}
+.rg .rg-steps .rg-step-no{flex:0 0 2rem;width:2rem;height:2rem;border-radius:50%;font-size:.95rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.rg .rg-steps strong{font-size:1.03rem;line-height:1.35;color:#0f4023;flex:1 1 auto;min-width:0}
+.rg .rg-step-tag{flex:0 0 auto;font-size:.8rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;white-space:nowrap;line-height:1.4}
+.rg .rg-steps small{display:block;color:#33473c;font-size:.93rem;line-height:1.55;margin:0;padding-left:2.55rem}
+.rg .rg-steps li.done a{background:#f1f9f3;border-color:#a8d5b6;box-shadow:none}
+.rg .rg-steps li.done .rg-step-no{background:#14532d;color:#fff}
+.rg .rg-steps li.done .rg-step-tag{background:#dcf3e3;color:#14532d}
+.rg .rg-steps li.current a{background:#fffdf5;border:2px solid #d97706;border-left:6px solid #d97706;box-shadow:0 4px 14px rgba(217,119,6,.16)}
+.rg .rg-steps li.current a:hover{background:#fff8e6;border-color:#b45309;box-shadow:0 8px 20px rgba(217,119,6,.22)}
+.rg .rg-steps li.current .rg-step-no{background:#9a4600;color:#fff}
+.rg .rg-steps li.current .rg-step-tag{background:#ffefc7;color:#7a4100;border:1px solid #e5b869}
+.rg .rg-steps li:is(.todo,.check) a{background:#fff;border-color:#d0ddd4}
+.rg .rg-steps li:is(.todo,.check) a:hover{background:#f7fbf8;border-color:#14532d}
+.rg .rg-steps li:is(.todo,.check) .rg-step-no{background:#e7f2ea;color:#14532d;border:1.5px solid #b7d2bf}
+.rg .rg-steps li:is(.todo,.check) .rg-step-tag{background:#edf2ef;color:#3d5548}
+.rg .rg-setup-note{display:flex;align-items:flex-start;gap:.55rem;margin:.95rem 0 0;padding:.65rem .9rem;background:rgba(255,255,255,.78);border:1px solid #e2d9c3;border-radius:10px;color:#33473c;font-size:.94rem;line-height:1.55;max-width:none}
+.rg .rg-setup-note i{color:#0f766e;margin-top:.22rem;flex:0 0 auto}
+@container (max-width:960px){.rg .rg-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:600px){.rg .rg-steps{grid-template-columns:1fr}.rg .rg-steps small{padding-left:0}}
+@media (max-width:640px){.rg .rg-setup summary{padding:.8rem .95rem}.rg .rg-setup-meta,.rg .rg-step-top{flex-wrap:wrap}.rg .rg-steps strong{flex-basis:7rem}.rg .rg-setup-body{padding:.85rem .95rem 1rem}.rg .rg-steps{grid-template-columns:1fr}.rg .rg-steps small{padding-left:0}}
+@media (prefers-reduced-motion:reduce){.rg .rg-setup summary,.rg .rg-setup-toggle::before,.rg .rg-setup-bar span,.rg .rg-steps li a{transition:none}.rg .rg-steps li a:hover{transform:none}}
+@media (forced-colors:active){.rg .rg-setup,.rg .rg-steps li a,.rg .rg-setup-count,.rg .rg-setup-status,.rg .rg-step-tag{border:1px solid CanvasText;box-shadow:none}.rg .rg-steps li.current a{outline:2px solid Highlight;outline-offset:2px}}
 
 /* 列印：放在最後才能蓋過上面的版面規則。表格不捲動、不截斷。 */
 @media print{

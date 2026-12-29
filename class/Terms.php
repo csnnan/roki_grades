@@ -52,6 +52,31 @@ final class Terms
         return (int)date('Y') - 1911 - ((int)date('n') < 8 ? 1 : 0);
     }
 
+    /** 首頁「第一次設定」的六步。科目規則匯入時就有預設值、權限可以不指派，都無法判斷做完沒，狀態為 check。前三步齊了老師就能登錄。 */
+    public static function setup(?array $term): array
+    {
+        $id = (int)($term['id'] ?? 0);
+        $has = static fn(string $sql) => Db::row($sql . ' LIMIT 1', $id) !== null;
+        $notice = $term ? Notice::settings($term) : ['school' => '', 'due' => []];
+        $done = [
+            'terms' => $term !== null,
+            'roster' => $has('SELECT id FROM {enrollments} WHERE term_id=? AND active=1') && !$has('SELECT id FROM {classes} WHERE term_id=? AND homeroom_uid=0'),
+            'courses' => $has('SELECT id FROM {courses} WHERE term_id=?') && !$has('SELECT id FROM {courses} WHERE term_id=? AND teacher_uid=0'),
+            'subjects' => null,
+            'permissions' => null,
+            'notices' => $notice['school'] !== '' && !array_diff(array_column(self::exams($id), 'id'), array_keys($notice['due'])),
+        ];
+        $required = array_slice($done, 0, 3);
+        $next = array_search(false, $required, true);
+        $steps = [];
+        foreach ($done as $page => $ok) {
+            $no = count($steps) + 1;
+            $steps[] = ['no' => $no, 'path' => $page . '.php', 'name' => Page::l('setup_' . $no), 'help' => Page::l('setup_' . $no . '_help'),
+                'state' => $ok === null ? 'check' : ($ok ? 'done' : ($page === $next ? 'current' : 'todo'))];
+        }
+        return ['steps' => $steps, 'count' => count(array_filter($required)), 'open' => $next !== false];
+    }
+
     public static function components(int $termId): array
     {
         return Db::rows('SELECT * FROM {components} WHERE term_id=? ORDER BY sort,id', $termId);
