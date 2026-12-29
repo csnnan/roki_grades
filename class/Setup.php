@@ -98,8 +98,8 @@ final class Setup
         $records = Sheet::records($rows, self::titles(self::COURSES), ['class', 'subject', 'periods']);
         $seen = [];
         $term = null;
-        $closed = [];
-        $count = self::run($records, static function ($record) use ($termId, &$seen, &$term, &$closed) {
+        $closed = $locked = [];
+        $count = self::run($records, static function ($record) use ($termId, &$seen, &$term, &$closed, &$locked) {
             $term ??= Terms::hold($termId);
             $className = self::field($record, 'class', 40);
             $subject = self::field($record, 'subject', 40);
@@ -112,7 +112,15 @@ final class Setup
             if (!$class) { throw Failure::of('class_unknown', $className); }
             if ($closed[(int)$class['grade']] ??= Periods::closed($term, (int)$class['grade'])) { throw Failure::of('term_locked'); }
             $teacher = Page::account($record['uname'] ?? '');
-            $subjectId = Subjects::find($termId, (int)$class['grade'], $subject) ?? Db::insert('subjects', ['name' => $subject]);
+            $subjectId = Subjects::find($termId, (int)$class['grade'], $subject);
+            // 新增課程或改節數、領域會影響已鎖定段考的加權與合併，因此有段考鎖定時只能換教師。
+            if ($locked[(int)$class['grade']] ??= Periods::locked($term, (int)$class['grade'])) {
+                $course = $subjectId ? Db::row('SELECT id,domain,periods FROM {courses} WHERE class_id=? AND subject_id=?', (int)$class['id'], $subjectId) : null;
+                if (!$course || $course['domain'] !== $domain || Calculator::units((string)$course['periods']) !== Calculator::units($periods)) { throw Failure::of('course_locked', $className, $subject); }
+                Db::exec('UPDATE {courses} SET teacher_uid=? WHERE id=?', $teacher, (int)$course['id']);
+                return;
+            }
+            $subjectId ??= Db::insert('subjects', ['name' => $subject]);
             Subjects::ensure($term, (int)$class['grade'], $subjectId, $subject);
             Db::exec('INSERT INTO {courses} (term_id,class_id,subject_id,domain,periods,teacher_uid) VALUES ?
                 ON DUPLICATE KEY UPDATE domain=VALUES(domain),periods=VALUES(periods),teacher_uid=VALUES(teacher_uid)',
