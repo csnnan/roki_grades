@@ -50,4 +50,4 @@ hr{border:0;border-top:2px dotted #000;margin:4mm 0}
 .receipt p{margin:3mm 8mm}
 .receipt .mid{text-align:center}
 .line{display:inline-block;width:70mm;border-bottom:1px solid #000}
-@media print{body{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.wide .sheet,.tall .sheet{width:auto;margin:0;padding:0;break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
+@media print{body{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.wide .sheet,.tall .sheet{width:auto;margin:0;padding:0;break-after:page;break-inside:avoid}.sheet:last-of-type{break-after:auto}}

@@ -383,6 +383,8 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg-admin .rg-head{padding:.55rem 1rem}
 .rg-admin .rg-title{font-size:1.15rem}
 .rg form{padding-bottom:4.2rem}
+.rg form.inline{padding-bottom:0}
+.rg .rg-bar form.inline{margin:0}
 .rg .rg-warn{display:inline-block;background:#fff1d6;color:#7a4a00;border:1px solid #f0d9ae;border-radius:999px;padding:.15rem .65rem;font-weight:800}
 .rg table a.btn{min-height:48px;display:inline-flex;align-items:center}
 
