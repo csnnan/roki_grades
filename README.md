@@ -1,16 +1,20 @@
-# XOOPS 成績系統模組 rokigrades 1.9.0
+# XOOPS 成績系統模組 roki_grades 1.9.0
 
 需求：XOOPS 2.7、PHP 8.3 以上（`mbstring`、`zip`、`simplexml`）、MySQL 5.7 以上。必須先安裝 TadTools 4.08 以上（確認對話框使用其 SweetAlert）。
 
 ## 安裝
 
 1. 先備份網站資料庫。
-2. 將 `rokigrades` 資料夾放到網站的 `modules/`，在後台「模組管理」安裝。
+2. 將本儲存庫的檔案放到網站的 `modules/roki_grades/`，再到後台「模組管理」安裝。資料夾名稱必須是 `roki_grades`：
+   - 下載 ZIP（Code → Download ZIP）：解壓縮後把 `rokigrades-main` 改名為 `roki_grades`，放進 `modules/`。
+   - 或在 `modules/` 執行 `git clone https://github.com/csnnan/rokigrades.git roki_grades`；日後備份資料庫後執行 `git pull`，再到「模組管理」按更新。
 3. 在「群組」只給需要的群組模組存取權（教師、學生、家長、教務人員）；模組管理權只給負責整個系統的人。
    接著在前台「功能權限」勾選各群組可用的管理功能。
 4. 一班人數乘以評量項目超過約 900 格時，調高 PHP 的 `max_input_vars`。
 
 解除安裝不會刪除成績資料表；重新安裝會沿用。
+
+模組資料夾原名 `rokigrades`，現為 `roki_grades`。XOOPS 視為不同模組，已安裝舊名稱的網站**不能直接換檔更新**，資料要另外搬移。
 
 ### 由 1.8.0 升級到 1.9.0
 
@@ -87,7 +91,7 @@
 
 ## 開發規範
 
-架構依 `OpenSpec-XOOPS-convention.md`。本模組的不變量、實測陷阱，以及刻意與規範不同之處，見 `rokigrades/docs/spec.md`。
+架構依 `OpenSpec-XOOPS-convention.md`。本模組的不變量、實測陷阱，以及刻意與規範不同之處，見 `docs/spec.md`。
 
 ## 計分規則
 
@@ -171,12 +175,7 @@
 - 班級名稱須為 `701`、`0701` 或 `7年1班` 這類寫法，其他名稱（例如「忠班」）不會自動綁定。
 - 名冊匯入前就登入過的學生，匯入後再登入一次就會重新比對。
 
-**家長**：開啟 `modules/rokigrades/parent/`，輸入家長綁定碼並自訂帳號密碼。這組帳密只用於查成績，與網站帳號無關，不需要 Google 或 OpenID。登入後可再輸入其他子女的綁定碼。已用網站帳號綁定的家長可照舊使用。
+**家長**：開啟 `modules/roki_grades/parent/`，輸入家長綁定碼並自訂帳號密碼。這組帳密只用於查成績，與網站帳號無關，不需要 Google 或 OpenID。登入後可再輸入其他子女的綁定碼。已用網站帳號綁定的家長可照舊使用。
 
 - 忘記密碼：在「名冊與綁定碼」選該班，按「重設密碼」，印出 7 天有效的一次性密碼；家長登入後必須自訂新密碼。
 - 同一處可以停用帳號，或只解除某一位子女。
-
-## 測試
-
-- `php tests/convention.php`：依 XOOPS 開發規範做靜態檢查。
-- `php tests/unit.php`：計分、加權、匯入檔解析、OpenID 資料比對、密碼規則。
