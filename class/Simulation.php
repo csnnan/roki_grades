@@ -76,6 +76,13 @@ final class Simulation
         return self::$found;
     }
 
+    /** 目前模擬對象的代號，沒有模擬時為空字串；供 Page::alive() 比對身分是否改變。 */
+    public static function key(): string
+    {
+        $state = self::state();
+        return $state ? '-' . $state['kind'] . (int)$state['id'] : '';
+    }
+
     /** 頁面入口呼叫：模擬中途失去資格時立即停止，不可用登入者自己的身分繼續處理這次請求。 */
     public static function verify(): void
     {

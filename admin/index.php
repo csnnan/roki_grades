@@ -1,7 +1,7 @@
 <?php
 /** 站台後台：學校代碼、學制、各年級科目名稱與教育局科目代號。只限模組管理者；其他管理功能都在前台。 */
 use Xmf\Request;
-use XoopsModules\Roki_grades\{Catalog, Failure, Page, Rights, Sheet, Simulation, Subjects, Terms, Upload};
+use XoopsModules\Roki_grades\{Access, Catalog, Failure, Page, Rights, Sheet, Simulation, Subjects, Terms, Upload};
 
 // cp_header.php 會核對模組管理權。
 require_once dirname(__DIR__, 3) . '/include/cp_header.php';
@@ -9,7 +9,7 @@ require_once dirname(__DIR__) . '/preloads/autoloader.php';
 xoops_loadLanguage('main', 'roki_grades');
 Simulation::verify();
 Page::allow('permissions');
-Page::alive(XOOPS_URL . '/user.php');
+Page::alive(XOOPS_URL . '/user.php', Access::actor() . Simulation::key());
 $error = '';
 $term = null;
 try {

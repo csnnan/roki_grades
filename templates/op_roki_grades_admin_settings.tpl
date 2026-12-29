@@ -51,5 +51,5 @@
 <input type="hidden" name="complete" value="1"><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form><{/if}>
 </section><{/if}><{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>
 <{if $rg_old}><div id="rg-old" hidden data-old="<{$rg_old}>"></div><{/if}>
-<{if $rg_login}><div id="rg-expired" class="rg-error" role="alert" tabindex="-1" hidden><{$smarty.const._MD_ROKIGRADES_LOGIN_EXPIRED}> <a href="<{$rg_login}>" target="_blank" rel="noopener"><{$smarty.const._MD_ROKIGRADES_LOGIN_AGAIN}></a></div><{/if}>
+<{if $rg_login}><div id="rg-expired" data-who="<{$rg_who}>" class="rg-error" role="alert" tabindex="-1" hidden><{$smarty.const._MD_ROKIGRADES_LOGIN_EXPIRED}> <a href="<{$rg_login}>" target="_blank" rel="noopener"><{$smarty.const._MD_ROKIGRADES_LOGIN_AGAIN}></a></div><{/if}>
 </div>

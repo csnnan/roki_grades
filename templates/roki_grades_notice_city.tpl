@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title><{$rg.title}></title>
-<link rel="stylesheet" href="<{$rg_base}>assets/notice.css?v=<{$rg_version}>">
+<link rel="stylesheet" href="<{$rg_base}>assets/notice.css?v=<{$rg_stamp}>">
 <style>@page{size:A4 landscape;margin:9mm 10mm}</style></head><body class="wide">
 <div class="bar"><button type="button" onclick="print()"><{$smarty.const._MD_ROKIGRADES_PRINT}></button> <{$rg.count|string_format:$smarty.const._MD_ROKIGRADES_NOTICE_COUNT}><{if $rg.draft}><p class="warn"><{$smarty.const._MD_ROKIGRADES_NOTICE_DRAFT}></p><{/if}><{if $rg.school === ""}><p class="warn"><{$smarty.const._MD_ROKIGRADES_NOTICE_NO_SCHOOL}></p><{/if}></div>
 <{foreach $rg.sheets as $s}><section class="sheet">

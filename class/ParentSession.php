@@ -56,7 +56,7 @@ final class ParentSession
         $parent = self::parent();
         if (!$parent) { Page::go('parent/index.php', Page::l('login_required')); }
         if ((int)$parent['must_change'] && !$changing) { Page::go('parent/password.php', Page::l('parent_must_change')); }
-        Page::alive(Page::url('parent/index.php'));
+        Page::alive(Page::url('parent/index.php'), 'parent' . (int)$parent['id']);
         return $parent;
     }
 }
