@@ -4,6 +4,6 @@
 <div class="grid"><{foreach $rg.slips as $s}><div class="slip">
 <p><strong><{if $rg.kind == 'guardian'}><{$smarty.const._AM_ROKIGRADES_SLIP_GUARDIAN}><{else}><{$smarty.const._AM_ROKIGRADES_SLIP_STUDENT}><{/if}></strong>　<{$rg.class}>　<{$s.seat_no}>　<{$s.name}></p>
 <p class="code"><{$s.code}></p>
-<{if $rg.kind == 'guardian'}><p><{$smarty.const._AM_ROKIGRADES_SLIP_PARENT}><br><{$rg.register}></p><p><{$smarty.const._AM_ROKIGRADES_SLIP_PARENT_SITE}><br><{$rg.claim}></p><{else}><p><{$smarty.const._AM_ROKIGRADES_SLIP_STEPS|sprintf:$rg.site}><br><{$rg.claim}></p><{/if}>
+<{if $rg.kind == 'guardian'}><p><{$smarty.const._AM_ROKIGRADES_SLIP_PARENT}><br><{$rg.register}></p><p><{$smarty.const._AM_ROKIGRADES_SLIP_PARENT_SITE}><br><{$rg.claim}></p><{else}><p><{$rg.site|string_format:$smarty.const._AM_ROKIGRADES_SLIP_STEPS}><br><{$rg.claim}></p><{/if}>
 <p><{$smarty.const._AM_ROKIGRADES_SLIP_EXPIRES}> <{$rg.expires}>。<{if $rg.kind == 'guardian'}><{$smarty.const._AM_ROKIGRADES_SLIP_GUARDIAN_NOTE}><{else}><{$smarty.const._AM_ROKIGRADES_SLIP_STUDENT_NOTE}><{/if}></p>
 </div><{/foreach}></div></body></html>

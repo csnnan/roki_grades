@@ -19,7 +19,7 @@
 <form method="post" enctype="multipart/form-data" action="<{$rg_base}>admin/index.php?term=<{$rg.term.id}>" class="rg-bar"><{$rg_token}><input type="hidden" name="op" value="catalog_import">
 <label for="rg-catalog"><{$smarty.const._MD_ROKIGRADES_FILE}></label><input id="rg-catalog" type="file" name="file" accept=".xlsx,.csv" required><button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_CATALOG_IMPORT}></button></form>
 <{if $rg.catalog}><p><a class="btn btn-secondary" href="<{$rg_base}>admin/index.php?op=catalog_export&amp;term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_CATALOG_EXPORT}></a></p>
-<details><summary><{$smarty.const._AM_ROKIGRADES_CATALOG_VIEW|sprintf:($rg.catalog|@count)}></summary><div class="rg-grades"><table class="outer">
+<details><summary><{$rg.catalog|@count|string_format:$smarty.const._AM_ROKIGRADES_CATALOG_VIEW}></summary><div class="rg-grades"><table class="outer">
 <caption style="caption-side: top;"><{$smarty.const._AM_ROKIGRADES_CATALOG}></caption>
 <thead><tr><{foreach $rg.columns as $c}><th scope="col"><{$c}></th><{/foreach}></tr></thead><tbody>
 <{foreach $rg.catalog as $c}><tr><td><{$c.code}></td><th scope="row"><{$c.name}></th><td><{$c.short}></td><td><{$c.english}></td><td><{$c.domain_code}></td><td><{$c.domain}></td><td><{$c.domain_short}></td></tr><{/foreach}>
@@ -33,6 +33,6 @@
 <caption style="caption-side: top;"><{$g.grade}> <{$smarty.const._AM_ROKIGRADES_GRADE}></caption>
 <thead><tr><th scope="col"><{$smarty.const._AM_ROKIGRADES_BASE}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_SHOWN}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_UPLOAD_CODES}></th></tr></thead><tbody>
 <{foreach $g.rows as $s}><tr><th scope="row"><{$s.base}></th><td><input class="name" name="title[<{$g.grade}>][<{$s.id}>]" value="<{$s.name}>" maxlength="40" aria-label="<{$g.grade}> <{$smarty.const._AM_ROKIGRADES_GRADE}> <{$s.base}> <{$smarty.const._AM_ROKIGRADES_SHOWN}>"<{if $g.locked}> disabled<{/if}>></td>
-<td><{if $s.first}><input class="score" name="code[<{$g.grade}>][<{$s.id}>]" value="<{$s.code}>" inputmode="numeric" maxlength="4" aria-label="<{$g.grade}> <{$smarty.const._AM_ROKIGRADES_GRADE}> <{$s.label}> <{$smarty.const._AM_ROKIGRADES_UPLOAD_CODES}>"><{if $s.merged}> <{$s.label}><{/if}><{else}><{$smarty.const._AM_ROKIGRADES_BACKEND_MERGED|sprintf:$s.label}><{/if}></td></tr><{/foreach}>
+<td><{if $s.first}><input class="score" name="code[<{$g.grade}>][<{$s.id}>]" value="<{$s.code}>" inputmode="numeric" maxlength="4" aria-label="<{$g.grade}> <{$smarty.const._AM_ROKIGRADES_GRADE}> <{$s.label}> <{$smarty.const._AM_ROKIGRADES_UPLOAD_CODES}>"><{if $s.merged}> <{$s.label}><{/if}><{else}><{$s.label|string_format:$smarty.const._AM_ROKIGRADES_BACKEND_MERGED}><{/if}></td></tr><{/foreach}>
 <{if $g.locked}><tr><td colspan="3"><{$smarty.const._AM_ROKIGRADES_BACKEND_LOCKED}></td></tr><{/if}></tbody></table><{/foreach}></div>
 <input type="hidden" name="complete" value="1"><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form><{/if}><{/if}></div>

@@ -12,6 +12,7 @@ final class Bindings
             $row['account'] = $names[(int)$row['uid']] ?? '#' . $row['uid'];
             $row['reason'] = Page::l('pending_' . $row['reason']);
             $row['seen'] = date('Y-m-d', (int)$row['seen_at']);
+            $row['class_name'] = Page::l('pending_class_name', $row['grade'], $row['class_no']);
         }
         return $rows;
     }

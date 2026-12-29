@@ -1,4 +1,4 @@
-<{if $c.windows|default:[]}><ul class="rg-legend"><{foreach $c.windows as $w}><li><strong><{$w.name}></strong>：<{$smarty.const._MD_ROKIGRADES_WINDOW_FROM|sprintf:$w.from}><{if $w.to}><{$smarty.const._MD_ROKIGRADES_WINDOW_TO|sprintf:$w.to}><{/if}></li><{/foreach}></ul><{/if}>
+<{if $c.windows|default:[]}><ul class="rg-legend"><{foreach $c.windows as $w}><li><strong><{$w.name}></strong>：<{$w.from|string_format:$smarty.const._MD_ROKIGRADES_WINDOW_FROM}><{if $w.to}><{$w.to|string_format:$smarty.const._MD_ROKIGRADES_WINDOW_TO}><{/if}></li><{/foreach}></ul><{/if}>
 <{if !$c.rows or (!$c.components and !$c.final)}><p><{$smarty.const._MD_ROKIGRADES_CARD_NONE}></p><{else}>
 <{if !$c.final}><p><{$smarty.const._MD_ROKIGRADES_CARD_FINAL_HIDDEN}></p><{/if}>
 <div class="rg-scroll"><table class="table table-bordered">
