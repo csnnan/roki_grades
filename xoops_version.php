@@ -1,7 +1,7 @@
 <?php
 if (!defined('XOOPS_ROOT_PATH')) { exit; }
 $modversion = [
-    'name' => _MI_ROKIGRADES_NAME, 'version' => '1.9.0', 'description' => _MI_ROKIGRADES_DESC,
+    'name' => _MI_ROKIGRADES_NAME, 'version' => '1.9.1', 'description' => _MI_ROKIGRADES_DESC,
     'author' => 'Roki', 'credits' => 'Roki', 'license' => 'GPL-2.0-or-later', 'official' => 0,
     'dirname' => 'roki_grades', 'image' => 'assets/module.svg', 'hasMain' => 1, 'hasAdmin' => 1, 'system_menu' => 1,
     'adminindex' => 'admin/index.php', 'adminmenu' => 'admin/menu.php',
