@@ -9,6 +9,10 @@ function xoops_module_pre_install_roki_grades($module)
         $module->setErrors(_MI_ROKIGRADES_NEED_TADTOOLS);
         return false;
     }
+    if (!extension_loaded('zip')) {
+        $module->setErrors(_MI_ROKIGRADES_NEED_ZIP);
+        return false;
+    }
     $added = array_map(static fn($name) => 'roki_grades_' . $name, \XoopsModules\Roki_grades\Schema::ADDED);
     $base = array_diff($module->getInfo('tables'), $added);
     $missing = 0;

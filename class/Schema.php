@@ -1,7 +1,7 @@
 <?php
 namespace XoopsModules\Roki_grades;
 
-/** 舊版資料表升級到目前版本。可重複執行；只新增欄位、資料表與預設設定，不改動既有成績。 */
+/** 舊版資料表升級到目前版本。可重複執行；只新增欄位、索引、資料表與預設設定，不改動既有成績。 */
 final class Schema
 {
     /** 1.3.0 起陸續新增的資料表；舊資料庫缺少時由升級程式建立。 */
@@ -42,6 +42,7 @@ final class Schema
         if (!Db::row('SHOW INDEX FROM {scores} WHERE Key_name=? AND Column_name=?', 'cell', 'part')) {
             Db::exec('ALTER TABLE {scores} DROP KEY cell, ADD UNIQUE KEY cell (component_id,subject_id,student_id,part)');
         }
+        if (!Db::row('SHOW INDEX FROM {enrollments} WHERE Key_name=?', 'student')) { Db::exec('ALTER TABLE {enrollments} ADD KEY student (student_id)'); }
         // 升級流程不一定載入前台語言檔，而考科與評量類型的預設值要靠其中的科目名稱判斷。
         xoops_loadLanguage('main', 'roki_grades');
         if (!Db::row('SHOW COLUMNS FROM {components} LIKE ?', 'is_exam')) {

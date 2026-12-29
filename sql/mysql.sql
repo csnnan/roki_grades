@@ -78,7 +78,8 @@ CREATE TABLE roki_grades_enrollments (
  active tinyint unsigned NOT NULL DEFAULT 1,
  PRIMARY KEY (id),
  UNIQUE KEY term_student (term_id,student_id),
- KEY class_seat (class_id,seat_no)
+ KEY class_seat (class_id,seat_no),
+ KEY student (student_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 CREATE TABLE roki_grades_subjects (
