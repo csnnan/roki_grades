@@ -28,6 +28,6 @@
 <div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_CLASSES}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_CLASSES}></caption>
 <thead><tr><th scope="col"><{$smarty.const._MD_ROKIGRADES_CLASS}></th><th scope="col" class="n"><{$smarty.const._AM_ROKIGRADES_COUNT}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_HOMEROOM}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_ACTION}></th></tr></thead><tbody id="rg-classes">
-<{foreach $rg.classes as $c}><tr data-grade="<{$c.grade}>" data-homeroom="<{$c.homeroom}>"><th scope="row"><{$c.name}></th><td class="n"><{$c.total}></td><td><{$c.homeroom}></td><td><a class="btn btn-secondary" href="<{$rg_base}>roster.php?term=<{$rg.term.id}>&amp;class=<{$c.id}>"><{$smarty.const._AM_ROKIGRADES_OPEN_CLASS}><span class="visually-hidden"> <{$c.name}></span></a></td></tr><{/foreach}>
+<{foreach $rg.classes as $c}><tr data-grade="<{$c.grade}>" data-homeroom="<{$c.homeroom}>"><th scope="row"><{$c.name}></th><td class="n"><{$c.total}></td><td><{if $c.homeroom}><{$c.homeroom}><{else}><span class="rg-warn"><{$smarty.const._MD_ROKIGRADES_HOMEROOM_NONE}></span><{/if}></td><td><a class="btn btn-secondary" href="<{$rg_base}>roster.php?term=<{$rg.term.id}>&amp;class=<{$c.id}>"><{$smarty.const._AM_ROKIGRADES_OPEN_CLASS}><span class="visually-hidden"> <{$c.name}></span></a></td></tr><{/foreach}>
 </tbody></table></div><{/if}>
 <{/if}>

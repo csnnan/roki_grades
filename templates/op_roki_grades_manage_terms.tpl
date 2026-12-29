@@ -1,11 +1,12 @@
 <{if !$rg.term}><p><{$smarty.const._MD_ROKIGRADES_TERM_MISSING}></p><{else}>
 <{include file="db:sub_roki_grades_term.tpl" page="terms.php"}>
 <{assign var=act value="`$rg_base`terms.php?term=`$rg.term.id`"}>
-<h3><{$smarty.const._MD_ROKIGRADES_STATE}></h3>
+<nav class="rg-jump" aria-label="<{$smarty.const._MD_ROKIGRADES_MENU_SETTINGS}>"><a href="#rg-terms-state"><{$smarty.const._MD_ROKIGRADES_STATE}></a><a href="#rg-terms-publish"><{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}></a><a href="#rg-terms-schedule"><{$smarty.const._AM_ROKIGRADES_SCHEDULE}></a><a href="#rg-terms-settings"><{$smarty.const._MD_ROKIGRADES_SETTINGS}></a><a href="#rg-terms-new"><{$smarty.const._AM_ROKIGRADES_TERM_NEW}></a></nav>
+<h3 id="rg-terms-state"><{$smarty.const._MD_ROKIGRADES_STATE}></h3>
 <{if $rg.term.is_current}><p><{$smarty.const._AM_ROKIGRADES_CURRENT}></p><{else}><form class="inline" method="post" action="<{$act}>"><{$rg_token}><button type="submit" class="btn btn-secondary" name="op" value="term_current"><{$smarty.const._AM_ROKIGRADES_SET_CURRENT}></button></form><{/if}>
 <ul class="rg-legend"><li><strong><{$smarty.const._MD_ROKIGRADES_PERIOD_PUBLIC}></strong>：<{$smarty.const._AM_ROKIGRADES_LEGEND_PUBLIC}></li><li><strong><{$smarty.const._MD_ROKIGRADES_PERIOD_READY}></strong>：<{$smarty.const._AM_ROKIGRADES_LEGEND_READY}></li><li><strong><{$smarty.const._MD_ROKIGRADES_PERIOD_OPEN}></strong>：<{$smarty.const._AM_ROKIGRADES_LEGEND_OPEN}></li></ul>
 <p><{$smarty.const._AM_ROKIGRADES_STATE_HELP}></p>
-<h3><{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}></h3>
+<h3 id="rg-terms-publish"><{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}></h3>
 <div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}></caption>
 <thead><tr><th scope="col" class="n"><{$smarty.const._AM_ROKIGRADES_PERIOD}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_GRADE}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_COMPONENT}></th><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_WEIGHT}></th><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_PROGRESS}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_STATUS}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_MANUAL}></th></tr></thead><tbody>
@@ -14,7 +15,7 @@
 <td class="act" rowspan="<{$span}>"><{if $p.published}><form class="inline" data-confirm="<{$smarty.const._AM_ROKIGRADES_CONFIRM_HIDE}>" method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="no" value="<{$p.no}>"><input type="hidden" name="grade" value="<{$p.grade}>"><button type="submit" class="btn btn-secondary" name="op" value="period_hide"><{$smarty.const._AM_ROKIGRADES_HIDE}><span class="visually-hidden"> <{$p.name}> <{$p.scope}></span></button></form><{elseif $p.locked}><form class="inline" data-confirm="<{$smarty.const._AM_ROKIGRADES_CONFIRM_PUBLISH}>" method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="no" value="<{$p.no}>"><input type="hidden" name="grade" value="<{$p.grade}>"><button type="submit" class="btn btn-primary" name="op" value="period_publish"><{$smarty.const._AM_ROKIGRADES_PUBLISH}><span class="visually-hidden"> <{$p.name}> <{$p.scope}></span></button></form><{/if}>
 <{if $p.locked}><form class="inline" data-confirm="<{if $p.published}><{$smarty.const._AM_ROKIGRADES_CONFIRM_UNLOCK_PUBLIC}><{else}><{$smarty.const._AM_ROKIGRADES_CONFIRM_UNLOCK}><{/if}>" method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="no" value="<{$p.no}>"><input type="hidden" name="grade" value="<{$p.grade}>"><button type="submit" class="btn btn-secondary" name="op" value="period_unlock"><{$smarty.const._AM_ROKIGRADES_UNLOCK}><span class="visually-hidden"> <{$p.name}> <{$p.scope}></span></button></form><{else}><form class="inline" data-confirm="<{if $p.published}><{$smarty.const._AM_ROKIGRADES_CONFIRM_LOCK_PUBLIC}><{else}><{$smarty.const._AM_ROKIGRADES_CONFIRM_LOCK}><{/if}>" method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="no" value="<{$p.no}>"><input type="hidden" name="grade" value="<{$p.grade}>"><button type="submit" class="btn btn-secondary" name="op" value="period_lock"><{$smarty.const._AM_ROKIGRADES_LOCK}><span class="visually-hidden"> <{$p.name}> <{$p.scope}></span></button></form><{/if}></td><{/if}></tr><{/foreach}><{/foreach}>
 </tbody></table></div>
-<h3><{$smarty.const._AM_ROKIGRADES_SCHEDULE}></h3><p><{$smarty.const._AM_ROKIGRADES_SCHEDULE_HELP}></p>
+<h3 id="rg-terms-schedule"><{$smarty.const._AM_ROKIGRADES_SCHEDULE}></h3><p><{$smarty.const._AM_ROKIGRADES_SCHEDULE_HELP}></p>
 <form method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="op" value="period_update">
 <div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_SCHEDULE}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_SCHEDULE}></caption>
@@ -28,7 +29,7 @@
 <label for="rg-own"><{$smarty.const._AM_ROKIGRADES_GRADE}></label><select id="rg-own" class="form-select" name="grade"><{foreach $rg.grades as $g}><option value="<{$g}>"><{$g}> <{$smarty.const._AM_ROKIGRADES_GRADE}></option><{/foreach}></select>
 <button type="submit" class="btn btn-secondary"><{$smarty.const._AM_ROKIGRADES_SPLIT_ADD}></button></form>
 <{foreach $rg.board as $p}><{if $p.grade}><form class="inline" data-confirm="<{$smarty.const._AM_ROKIGRADES_CONFIRM_MERGE}>" method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="no" value="<{$p.no}>"><input type="hidden" name="grade" value="<{$p.grade}>"><button type="submit" class="btn btn-secondary" name="op" value="period_destroy"><{$p.name}> <{$p.scope}>：<{$smarty.const._AM_ROKIGRADES_SPLIT_REMOVE}></button></form><{/if}><{/foreach}>
-<h3><{$smarty.const._MD_ROKIGRADES_SETTINGS}></h3><{if $rg.settled}><p><{$smarty.const._MD_ROKIGRADES_SETTINGS_LOCKED}></p><{else}><p><{$smarty.const._AM_ROKIGRADES_COMPONENT_HELP}></p>
+<h3 id="rg-terms-settings"><{$smarty.const._MD_ROKIGRADES_SETTINGS}></h3><{if $rg.settled}><p><{$smarty.const._MD_ROKIGRADES_SETTINGS_LOCKED}></p><{else}><p><{$smarty.const._AM_ROKIGRADES_COMPONENT_HELP}></p>
 <form method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="op" value="term_update">
 <div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_SETTINGS}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_SETTINGS}></caption>
@@ -40,7 +41,7 @@
 <p><label for="rg-decimals"><{$smarty.const._MD_ROKIGRADES_DECIMALS}></label><select id="rg-decimals" class="form-select" name="decimals"><{foreach [0,1,2] as $d}><option<{if $d == $rg.term.decimals}> selected<{/if}>><{$d}></option><{/foreach}></select></p>
 <button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form><{/if}>
 <{/if}>
-<h3><{$smarty.const._AM_ROKIGRADES_TERM_NEW}></h3>
+<h3 id="rg-terms-new"><{$smarty.const._AM_ROKIGRADES_TERM_NEW}></h3>
 <form method="post" action="<{$rg_base}>terms.php"><{$rg_token}><input type="hidden" name="op" value="term_store">
 <p><label for="rg-year"><{$smarty.const._AM_ROKIGRADES_YEAR}></label><input id="rg-year" class="form-control" type="number" name="year" value="<{$rg.year}>" min="80" max="300" required></p>
 <p><label for="rg-semester"><{$smarty.const._MD_ROKIGRADES_SEMESTER}></label><select id="rg-semester" class="form-select" name="semester"><option>1</option><option>2</option></select></p><button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_CREATE}></button></form>

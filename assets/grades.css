@@ -72,3 +72,324 @@
 .rg .rg-simulating span{flex:1 1 20rem}
 .rg .rg-simulating a{color:#17384f}
 @media print{.rg .rg-simulating{display:none}}
+
+/* ===== 2026-12-29 版面美化（無障礙優先）=====
+   只覆寫呈現，不改功能與資料。色彩對比（實算）：
+   白字/深綠 #14532d = 9.11:1；深綠字/淺綠底 #e7f2ea = 7.93:1；
+   次要文字 #3d5548/白底 = 8.10:1；皆高於 WCAG AA 正文 4.5:1。 */
+.rg{--rg-green:#14532d;--rg-green-dark:#0f4023;--rg-green-soft:#e7f2ea;--rg-ink:#1d2b35;--rg-muted:#3d5548;--rg-line:#b7c8bc;--rg-line-strong:#5f7267;color:var(--rg-ink)}
+.rg .rg-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:.25rem 0 1rem}
+.rg .rg-title{font-size:1.75rem;line-height:1.25;font-weight:800;letter-spacing:.01em;margin:0;color:var(--rg-green-dark)}
+.rg .rg-version{font-size:.95rem;font-weight:700;color:var(--rg-green);background:var(--rg-green-soft);border:1px solid var(--rg-line);border-radius:999px;padding:.15rem .65rem;white-space:nowrap}
+.rg h3{font-weight:800;color:var(--rg-green-dark)}
+.rg h4{font-weight:800;color:var(--rg-green-dark);margin:1.75rem 0 .65rem}
+.rg .rg-section{background:#fff;border:1px solid var(--rg-line);border-radius:12px;padding:1rem 1.1rem 1.1rem;margin:0 0 1.1rem;box-shadow:0 1px 3px rgba(15,64,35,.08)}
+.rg .rg-section>h4:first-child{margin-top:.1rem}
+.rg .rg-nav{background:#fff;border:1px solid var(--rg-line);border-radius:12px;padding:.55rem;box-shadow:0 1px 3px rgba(15,64,35,.08)}
+.rg .rg-menu{gap:.4rem}
+.rg .rg-menu a,.rg .rg-menu a:visited{color:var(--rg-green-dark);background:var(--rg-green-soft);border:1px solid transparent;border-bottom:3px solid transparent;border-radius:999px;padding:.45rem .95rem;font-weight:600}
+.rg .rg-menu a:hover{background:#d8eadd;color:var(--rg-green-dark);text-decoration:underline;text-underline-offset:.2em}
+.rg .rg-menu a.on,.rg .rg-menu a.on:visited{background:var(--rg-green);color:#fff;font-weight:800;border-bottom-color:#e8a33d;box-shadow:inset 0 0 0 1px var(--rg-green-dark)}
+.rg .rg-menu a:focus-visible{outline:3px solid var(--rg-green)!important;outline-offset:2px}
+.rg .rg-menu a.on:focus-visible{outline-color:#8a5a00!important;outline-offset:2px}
+.rg .rg-filter{background:#f2f7f3;border:1px solid var(--rg-line);border-radius:12px;padding:1rem;gap:.75rem 1rem}
+.rg .rg-filter label{font-weight:700;color:var(--rg-green-dark)}
+.rg .rg-filter output{font-weight:700;color:var(--rg-muted)}
+.rg .form-control,.rg .form-select,.rg input:not([type=hidden]):not([type=checkbox]),.rg select,.rg textarea{border:1.5px solid var(--rg-line-strong);border-radius:8px;background:#fff;color:var(--rg-ink);padding:.45rem .65rem}
+.rg .form-control:focus,.rg .form-select:focus,.rg input:focus,.rg select:focus,.rg textarea:focus{border-color:var(--rg-green)}
+.rg .btn{border-radius:8px;font-weight:700;padding:.45rem 1rem}
+.rg .btn-primary{background:var(--rg-green);border:1.5px solid var(--rg-green-dark);color:#fff}
+.rg .btn-primary:hover,.rg .btn-primary:focus{background:var(--rg-green-dark);color:#fff;text-decoration:underline;text-underline-offset:.2em}
+.rg .btn-secondary{background:#fff;border:1.5px solid var(--rg-green);color:var(--rg-green-dark)}
+.rg .btn-secondary:hover,.rg .btn-secondary:focus{background:var(--rg-green-soft);color:var(--rg-green-dark);text-decoration:underline;text-underline-offset:.2em}
+.rg .rg-links{gap:.65rem;margin:.5rem 0}
+.rg .rg-links li{flex:1 1 11rem;max-width:16rem}
+.rg .rg-links a{min-height:48px;justify-content:space-between;gap:.5rem;background:#fff;border:1.5px solid var(--rg-line);border-radius:10px;padding:.55rem .9rem;color:var(--rg-green-dark);font-weight:700;box-shadow:0 1px 2px rgba(15,64,35,.07)}
+.rg .rg-links a:visited{color:var(--rg-green-dark)}
+.rg .rg-links a::after{content:"›";font-size:1.3em;line-height:1;color:var(--rg-green)}
+.rg .rg-links a:hover{background:var(--rg-green-soft);border-color:var(--rg-green);text-decoration:underline;text-underline-offset:.2em}
+.rg .rg-links a.on{background:var(--rg-green);color:#fff;border-color:var(--rg-green-dark)}
+.rg .rg-links a.on::after{color:#fff}
+.rg .rg-scroll{border:1px solid var(--rg-line);border-radius:10px}
+.rg table{width:100%}
+.rg th,.rg td{border-color:#c9d6cc;padding:.5rem .7rem}
+.rg thead th{background:var(--rg-green-soft);color:var(--rg-green-dark);font-weight:800}
+.rg tbody tr:nth-child(even){background:#f7faf8}
+.rg tbody tr:hover{background:#eef5f0}
+.rg caption{font-size:1.05rem;color:var(--rg-green-dark);padding:.6rem .7rem .35rem}
+.rg .rg-note,.rg .rg-legend{background:#f2f7f3;border-color:var(--rg-line);border-radius:10px;color:var(--rg-ink)}
+.rg .rg-error{border-radius:10px}
+.rg .rg-state{color:var(--rg-muted);font-weight:700}
+.rg a{color:var(--rg-green)}
+.rg a:visited{color:#3d5548}
+.rg a:hover{text-decoration:underline;text-underline-offset:.2em}
+@media (max-width:640px){.rg .rg-section{padding:.85rem}.rg .rg-links li{flex-basis:44%;max-width:none}.rg .rg-title{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){.rg *{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.rg .rg-nav,.rg .rg-section,.rg .rg-filter,.rg .rg-links a,.rg .rg-scroll{border:1px solid CanvasText;box-shadow:none}.rg .rg-menu a.on{outline:2px solid Highlight;outline-offset:-2px}}
+@media print{.rg .rg-section{border:0;box-shadow:none;padding:0}.rg .rg-links a{box-shadow:none}}
+
+/* 2026-12-29 第二輪：逐頁檢查後修正共通問題 */
+.rg .rg-menu a,.rg .btn{min-height:48px}
+.rg tbody tr:nth-child(even){background:#edf4ef}
+.rg tbody tr:hover{background:#e0eee4}
+.rg thead th{white-space:normal;word-break:keep-all;min-width:5rem;line-height:1.4;vertical-align:middle}
+.rg thead th.n{min-width:5.5rem}
+.rg small{color:var(--rg-muted)}
+.rg small.bad,.rg .bad{color:#b3261e}
+.rg input[type=checkbox],.rg input[type=radio]{width:1.6rem;height:1.6rem;min-height:1.6rem;accent-color:var(--rg-green);flex:none}
+.rg label:has(>input[type=checkbox]),.rg label:has(>input[type=radio]){display:inline-flex;align-items:center;gap:.55rem;min-height:48px;padding:.3rem .6rem;cursor:pointer;border-radius:8px}
+.rg label:has(>input[type=checkbox]):hover,.rg label:has(>input[type=radio]):hover{background:var(--rg-green-soft)}
+.rg .rg-cell{min-width:48px;min-height:48px}
+.rg .form-control,.rg .form-select{width:min(22rem,100%)}
+.rg .rg-filter .form-control,.rg .rg-filter .form-select{width:auto;min-width:9rem}
+.rg .rg-filter input[type=search]{min-width:14rem}
+.rg textarea.form-control{width:min(46rem,100%)}
+.rg input.score{width:5.5rem}
+.rg .rg-links li{flex:1 1 13rem}
+.rg .rg-links a{word-break:keep-all}
+.rg td.act a,.rg td.act .btn{display:inline-flex;align-items:center;min-height:44px}
+.rg td.wrap{min-width:18rem}
+@media (max-width:640px){.rg .form-control,.rg .form-select{width:100%}.rg .rg-filter .form-control,.rg .rg-filter .form-select{width:100%;min-width:0}}
+
+/* 2026-12-29 P0+P1：更直覺、更好用。
+   原則：先看到能做的事；實心深綠只給主要動作與目前頁；
+   次要動作中性灰；區塊靠間距與標題分，不靠卡片牆。 */
+.rg .rg-version{background:#eef1ee;border-color:#c4cec6;color:#3d5548;font-weight:600}
+.rg .rg-nav{display:flex;flex-wrap:wrap;gap:.9rem 1.4rem;align-items:flex-start;background:#fbfcfb}
+.rg .rg-menu-group{display:flex;flex-direction:column;gap:.35rem}
+.rg .rg-menu-group:not(:has(a)){display:none}
+.rg .rg-menu-label{font-size:.92rem;font-weight:800;letter-spacing:.08em;color:var(--rg-muted)}
+.rg .rg-menu a,.rg .rg-menu a:visited{background:#fff;border:1.5px solid #c4cec6;color:var(--rg-ink);font-weight:600}
+.rg .rg-menu a:hover{background:var(--rg-green-soft);border-color:var(--rg-green);color:var(--rg-green-dark)}
+.rg .rg-menu a.on,.rg .rg-menu a.on:visited{background:var(--rg-green);border-color:var(--rg-green-dark);color:#fff;font-weight:800}
+.rg .rg-menu i{font-size:.92em;opacity:.85}
+.rg .rg-section{background:transparent;border:0;border-top:2px solid var(--rg-line);border-radius:0;box-shadow:none;padding:1.1rem 0 .4rem;margin:0 0 1.2rem}
+.rg .rg-section>h4:first-child{margin-top:0}
+.rg h3{font-size:1.45rem;margin:2rem 0 .6rem}
+.rg h4{font-size:1.22rem}
+.rg .btn-secondary{background:#fff;border-color:#8a9a8f;color:var(--rg-ink)}
+.rg .btn-secondary:hover,.rg .btn-secondary:focus{background:#eef1ee;border-color:var(--rg-green);color:var(--rg-green-dark)}
+.rg .rg-links a{box-shadow:none;border-color:#c4cec6;color:var(--rg-ink)}
+.rg .rg-links a:hover{border-color:var(--rg-green);color:var(--rg-green-dark)}
+.rg .rg-scroll{max-height:75vh;overflow:auto}
+.rg thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -2px 0 var(--rg-line)}
+.rg tbody th:first-child,.rg thead th:first-child{position:sticky;left:0;z-index:1;background:#fff}
+.rg thead th:first-child{z-index:3;background:var(--rg-green-soft)}
+.rg tbody tr:nth-child(even) th:first-child{background:#edf4ef}
+.rg tbody tr:hover th:first-child{background:#e0eee4}
+.rg form p{margin:.9rem 0}
+.rg p>label{font-weight:700;color:var(--rg-green-dark);margin-bottom:.3rem}
+.rg .rg-bar{background:#f2f7f3;border:1px solid var(--rg-line);border-radius:10px;padding:.7rem .9rem}
+.rg .rg-bar label{font-weight:800;color:var(--rg-green-dark)}
+@media (max-width:640px){.rg .rg-nav{flex-direction:column;gap:.8rem}.rg .rg-menu{display:flex}.rg .rg-scroll{max-height:none}}
+@media print{.rg .rg-section{border-top:0}.rg thead th,.rg tbody th:first-child{position:static}}
+.rg thead th:first-child,.rg tbody th:first-child{width:11rem;max-width:11rem;min-width:8rem;white-space:normal;word-break:break-word}
+
+/* 2026-12-29 P0 外殼：只在成績模組頁（.rg 存在時）隱藏左右側欄與大橫幅，
+   主內容全寬。grades.css 只由本模組載入，其他頁面不受影響。
+   欄位 id 出處：tadtools themes5_tpl/theme_type_5.tpl；橫幅 #logo-wrapper
+   出處：school2022 tpl/logo_wrapper.tpl。拿掉這段即恢復三欄。 */
+/* 只在成績模組頁隱藏佈景橫幅與左右區塊，主內容全寬；
+   xoops_theme_* 為 TadTools 佈景通用 id，logo/slide 區不存在時自動略過。 */
+body:has(.rg) #xoops_theme_left_zone,
+body:has(.rg) #xoops_theme_right_zone,
+body:has(.rg) #logo-wrapper,
+body:has(.rg) #slide-wrapper{display:none!important}
+body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!important;width:100%!important}
+.rg .rg-nav{justify-content:space-between}
+.rg .rg-menu-group{flex:1 1 0;min-width:0}
+.rg .rg-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem;width:100%}
+.rg .rg-links li{min-width:0}
+.rg .rg-links a{display:flex;width:100%;height:100%;align-items:center}
+
+/* 2026-12-29 表單直覺化：說明退到次要層但不藏（警告仍醒目）、
+   欄位桌面兩欄、儲存鈕黏在表單底部、長頁區段跳轉列。 */
+.rg h3+p,.rg h4+p{color:var(--rg-muted);max-width:72ch;border-left:3px solid var(--rg-line);padding-left:.8rem;line-height:1.65}
+.rg .rg-legend{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:.8rem 0}
+.rg .rg-legend li{background:var(--rg-green-soft);border:1px solid var(--rg-line);border-radius:999px;padding:.35rem .9rem}
+.rg .rg-jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .2rem}
+.rg .rg-jump a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 1rem;border:1.5px solid #c4cec6;border-radius:999px;background:#fff;color:var(--rg-ink);font-weight:700;text-decoration:none}
+.rg .rg-jump a:hover{border-color:var(--rg-green);color:var(--rg-green-dark);background:var(--rg-green-soft)}
+.rg h3[id]{scroll-margin-top:5rem}
+@media (min-width:992px){.rg form p:has(>label){display:inline-block;width:min(26rem,48%);vertical-align:top;margin-right:2%}.rg form p:has(textarea){display:block;width:100%}.rg form p:has(>label) .form-control,.rg form p:has(>label) .form-select{width:100%}}
+.rg form>button.btn-primary{position:sticky;bottom:1rem;box-shadow:0 0 0 4px #fff,0 4px 14px rgba(20,83,45,.28);z-index:2}
+.rg .text-danger,.rg [class*="danger"]{color:#b42318!important;font-weight:700}
+
+/* 2026-12-29 第一次設定清單：首頁最上方，照順序點著做。 */
+.rg .rg-setup{background:#f2f7f3;border:1.5px solid var(--rg-line);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0 1.4rem}
+.rg .rg-setup h4{margin:0 0 .3rem}
+.rg .rg-setup summary{font-size:1.22rem;font-weight:800;color:var(--rg-green-dark);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rg .rg-setup-intro{color:var(--rg-muted);margin:0 0 .9rem}
+.rg .rg-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.6rem}
+.rg .rg-steps a{display:flex;gap:.7rem;align-items:flex-start;min-height:64px;padding:.7rem .8rem;background:#fff;border:1.5px solid #c4cec6;border-radius:10px;color:var(--rg-ink);text-decoration:none}
+.rg .rg-steps a:hover{border-color:var(--rg-green)}
+.rg .rg-step-no{flex:0 0 2rem;width:2rem;height:2rem;border-radius:50%;background:var(--rg-green-soft);color:var(--rg-green-dark);font-weight:800;display:flex;align-items:center;justify-content:center}
+.rg .rg-steps strong{display:block}
+.rg .rg-steps small{display:block;color:var(--rg-muted);margin-top:.15rem;line-height:1.5}
+.rg .rg-steps li.current a{border-color:var(--rg-green);box-shadow:0 0 0 2px var(--rg-green-soft)}
+.rg .rg-steps li.current .rg-step-no{background:var(--rg-green);color:#fff}
+.rg .rg-steps li.done .rg-step-no{background:var(--rg-green);color:#fff}
+.rg .rg-setup-note{color:var(--rg-muted);margin:.8rem 0 0}
+
+/* 2026-12-29 電腦＋手機並行：桌面全寬作業，手機單欄大觸控。
+   斷點 768：導覽改兩欄格、步驟單欄、跳轉列橫捲、儲存鈕全寬黏底。 */
+@media (max-width:768px){
+.rg{font-size:1rem}
+.rg .rg-nav{flex-direction:column;gap:.9rem;padding:.8rem}
+.rg .rg-menu-group{width:100%}
+.rg .rg-menu{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.rg .rg-menu a{justify-content:center;min-height:52px;text-align:center}
+.rg .rg-steps{grid-template-columns:1fr}
+.rg .rg-jump{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.4rem;-webkit-overflow-scrolling:touch}
+.rg .rg-jump a{flex:0 0 auto}
+.rg .rg-bar{display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+.rg .rg-bar .form-control,.rg .rg-bar .form-select,.rg .rg-bar .btn{width:100%}
+.rg form p:has(>label){display:block;width:100%}
+.rg form>button.btn-primary{width:100%;min-height:56px;font-size:1.1rem}
+.rg thead th:first-child,.rg tbody th:first-child{width:7.5rem;max-width:7.5rem;min-width:6rem}
+.rg .rg-scroll{max-height:70vh}
+.rg h3{font-size:1.3rem;margin:1.4rem 0 .5rem}
+.rg .rg-filter{display:flex;flex-direction:column;align-items:stretch;gap:.6rem}
+.rg .rg-filter .form-control,.rg .rg-filter .form-select,.rg .rg-filter .btn{width:100%}
+}
+
+/* 2026-12-29 重新規劃（不照舊布局）：電腦左側功能欄＋右側作業區；
+   手機頂部橫滑功能列＋單欄作業。同一套結構，依寬度換排法。 */
+@media (min-width:992px){
+.rg .rg-shell{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1.6rem;align-items:start}
+.rg .rg-shell .rg-nav{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;flex-direction:column;flex-wrap:nowrap;gap:1.2rem;padding:1rem;background:#fbfcfb;border:1.5px solid var(--rg-line);border-radius:14px}
+.rg .rg-shell .rg-menu-group{width:100%}
+.rg .rg-shell .rg-menu{display:flex;flex-direction:column;gap:.35rem}
+.rg .rg-shell .rg-menu a{width:100%;justify-content:flex-start;border-radius:9px;min-height:48px}
+.rg .rg-main{min-width:0}
+.rg .rg-main>h3:first-child,.rg .rg-main .rg-setup{margin-top:0}
+}
+@media (max-width:991px){
+.rg .rg-shell{display:block}
+.rg .rg-shell .rg-nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1.5px solid var(--rg-line);padding:.6rem .2rem;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rg .rg-shell .rg-menu-group{flex:0 0 auto}
+.rg .rg-shell .rg-menu-label{display:none}
+.rg .rg-shell .rg-menu{display:flex;flex-wrap:nowrap;gap:.45rem}
+.rg .rg-shell .rg-menu a{flex:0 0 auto;white-space:nowrap;min-height:48px}
+}
+
+/* 2026-12-29 活潑通用版：模組自成一格，任何佈景下都成立。
+   深綠→湖水綠漸層標題、橘色點綴、三組功能各有色、步驟彩色編號。
+   文字對比維持 AA：白字只放在深色底，彩色只做裝飾與編號底。 */
+.rg{background:linear-gradient(180deg,#f4faf5,#fff 220px);border:1.5px solid #cfe3d4;border-radius:18px;padding:1.1rem 1.2rem 1.4rem;box-shadow:0 8px 28px rgba(20,83,45,.10);color:#17301f}
+.rg .rg-head{background:linear-gradient(120deg,#14532d,#0f766e 70%,#14919b);border-radius:14px;padding:1rem 1.2rem;margin:0 0 1.1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.rg .rg-title{color:#fff!important;margin:0;font-size:1.7rem;letter-spacing:.02em}
+.rg .rg-version{background:#f59e0b;border:0;color:#3a2403;font-weight:800;border-radius:999px;padding:.2rem .8rem}
+.rg .rg-shell .rg-nav{background:#fff;border-color:#cfe3d4}
+.rg .rg-menu-label{letter-spacing:.12em}
+.rg .rg-menu-group:nth-child(1) .rg-menu-label{color:#14532d}
+.rg .rg-menu-group:nth-child(2) .rg-menu-label{color:#9a4a00}
+.rg .rg-menu-group:nth-child(3) .rg-menu-label{color:#5b3a9e}
+.rg .rg-menu a{border-radius:10px;transition:transform .12s ease,background .12s ease,border-color .12s ease}
+.rg .rg-menu a:hover{transform:translateX(3px)}
+.rg .rg-menu a i{width:1.9rem;height:1.9rem;border-radius:50%;background:#e7f4ea;color:#14532d;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rg .rg-menu-group:nth-child(2) .rg-menu a i{background:#fdf0dd;color:#9a4a00}
+.rg .rg-menu-group:nth-child(3) .rg-menu a i{background:#efe9fb;color:#5b3a9e}
+.rg .rg-menu a.on{background:linear-gradient(120deg,#14532d,#0f766e);border-color:#14532d;color:#fff}
+.rg .rg-menu a.on i{background:rgba(255,255,255,.22);color:#fff}
+.rg .rg-setup{background:linear-gradient(135deg,#fff7e8,#eef8f0);border-color:#f0d9ae}
+.rg .rg-steps li:nth-child(1) .rg-step-no{background:#14532d;color:#fff}
+.rg .rg-steps li:nth-child(2) .rg-step-no{background:#0f766e;color:#fff}
+.rg .rg-steps li:nth-child(3) .rg-step-no{background:#14919b;color:#fff}
+.rg .rg-steps li:nth-child(4) .rg-step-no{background:#b45309;color:#fff}
+.rg .rg-steps li:nth-child(5) .rg-step-no{background:#9a4a00;color:#fff}
+.rg .rg-steps li:nth-child(6) .rg-step-no{background:#5b3a9e;color:#fff}
+.rg .rg-steps a{transition:transform .12s ease,box-shadow .12s ease}
+.rg .rg-steps a:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,83,45,.14)}
+.rg .rg-links a{border-left:6px solid #14919b;border-radius:10px;transition:transform .12s ease,box-shadow .12s ease}
+.rg .rg-links li:nth-child(3n+2) a{border-left-color:#f59e0b}
+.rg .rg-links li:nth-child(3n) a{border-left-color:#7c5cbf}
+.rg .rg-links a:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,83,45,.14)}
+.rg .btn-primary{background:linear-gradient(120deg,#14532d,#0f766e);border-color:#14532d}
+.rg .btn-primary:hover{background:linear-gradient(120deg,#0f766e,#14919b)}
+.rg thead th{background:#dff2e4}
+@media (prefers-reduced-motion:reduce){.rg .rg-menu a,.rg .rg-steps a,.rg .rg-links a{transition:none}.rg .rg-menu a:hover,.rg .rg-steps a:hover,.rg .rg-links a:hover{transform:none}}
+
+/* 通用關鍵：依模組實際寬度切換，不依視窗。佈景主欄窄就自動改頂部列。 */
+.rg{container-type:inline-size}
+@container (max-width:900px){
+.rg .rg-shell{display:block}
+.rg .rg-shell .rg-nav{position:sticky;top:0;z-index:5;max-height:none;overflow-x:auto;overflow-y:hidden;flex-direction:row;flex-wrap:nowrap;padding:.6rem .2rem;border:0;border-bottom:1.5px solid var(--rg-line);border-radius:0}
+.rg .rg-shell .rg-menu-group{flex:0 0 auto;width:auto}
+.rg .rg-shell .rg-menu-label{display:none}
+.rg .rg-shell .rg-menu{flex-direction:row;flex-wrap:nowrap}
+.rg .rg-shell .rg-menu a{width:auto;white-space:nowrap}
+.rg .rg-steps{grid-template-columns:1fr}
+}
+
+/* 後台成績設定：與前台同一套活潑版式，四步卡片。 */
+.rg-admin .rg-admin-intro{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;color:var(--rg-muted)}
+.rg-admin .rg-admin-card{background:#fff;border:1.5px solid #cfe3d4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+.rg-admin .rg-admin-card h4{display:flex;align-items:center;gap:.6rem;margin-top:.2rem}
+.rg-admin .rg-admin-card:nth-of-type(1) .rg-step-no{background:#14532d;color:#fff}
+.rg-admin .rg-admin-card:nth-of-type(2) .rg-step-no{background:#0f766e;color:#fff}
+.rg-admin .rg-admin-card:nth-of-type(3) .rg-step-no{background:#b45309;color:#fff}
+.rg-admin .rg-admin-card:nth-of-type(4) .rg-step-no{background:#5b3a9e;color:#fff}
+.rg-admin .rg-grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem;overflow-x:auto}
+.rg-admin table{width:100%}
+.rg-admin input,.rg-admin select{min-height:44px}
+@media (max-width:768px){.rg-admin .rg-grades{grid-template-columns:1fr}.rg-admin .rg-bar{flex-direction:column;align-items:stretch}.rg-admin .rg-bar input,.rg-admin .rg-bar select,.rg-admin .rg-bar .btn{width:100%}}
+.rg-admin{max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.rg-admin .rg-admin-card{width:100%;box-sizing:border-box}
+.rg-admin a.btn-secondary{color:#17301f!important;background:#fff;border:1.5px solid #8a9a8f}
+.rg-admin .rg-note{background:#fff7e8;border:1.5px solid #f0d9ae;border-left:6px solid #f59e0b;border-radius:10px;padding:.7rem 1rem;color:#5c3d05}
+.rg-admin table input{width:100%;min-width:0;box-sizing:border-box}
+.rg-admin caption{font-weight:800;color:#14532d;font-size:1.1rem;text-align:left;padding:.4rem 0}
+.rg .rg-seq{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem;list-style:none;margin:1rem 0;padding:0}
+.rg .rg-seq li{display:flex;align-items:center;gap:.55rem;background:#fff;border:1.5px solid #cfe3d4;border-radius:999px;padding:.45rem .8rem;font-weight:700}
+.rg .rg-seq strong{display:inline-flex;align-items:center;justify-content:center;width:1.7rem;height:1.7rem;border-radius:50%;background:#14532d;color:#fff;flex:0 0 auto}
+.rg .rg-seq li:nth-child(2) strong{background:#0f766e}.rg .rg-seq li:nth-child(3) strong{background:#b45309}.rg .rg-seq li:nth-child(4) strong{background:#5b3a9e}
+.rg .rg-seq em{margin-left:auto;font-style:normal;font-size:.85rem;padding:.15rem .55rem;border-radius:999px;white-space:nowrap}
+.rg .rg-seq .rg-done{background:#e3f2e7;color:#14532d}.rg .rg-seq .rg-todo{background:#fff1d6;color:#7a4a00}
+
+/* P0+P1 打磨：狀態語意色、危險按鈕、版面收斂。 */
+.rg .rg-legend li:nth-child(1){background:#e3f2e7;border-color:#9fd0ae}.rg .rg-legend li:nth-child(1) strong{color:#14532d}
+.rg .rg-legend li:nth-child(2){background:#fff4d6;border-color:#f0d9ae}.rg .rg-legend li:nth-child(2) strong{color:#7a4a00}
+.rg .rg-legend li:nth-child(3){background:#e8eef7;border-color:#b9cbe4}.rg .rg-legend li:nth-child(3) strong{color:#274b73}
+.rg .rg-state{display:inline-block;padding:.2rem .65rem;border-radius:999px;background:#e8eef7;color:#274b73}
+.rg .rg-state.public{background:#14532d;color:#fff}
+.rg .rg-state.ready{background:#fff4d6;color:#7a4a00;border:1px solid #f0d9ae}
+.rg button[value="period_hide"],.rg button[value="period_unlock"],.rg button[value="period_destroy"]{background:#fff!important;color:#9b1c1c!important;border:1.5px solid #e5a3a3!important}
+.rg button[value="period_hide"]:hover,.rg button[value="period_unlock"]:hover,.rg button[value="period_destroy"]:hover{background:#fdf0f0!important}
+.rg .rg-legend+p{font-size:.92rem;line-height:1.55;max-width:88ch}
+.rg .rg-cards,.rg .rg-class-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;width:100%}
+.rg form{padding-bottom:.4rem}
+.rg form>button[type="submit"].btn-primary{position:sticky;bottom:.8rem;float:right;box-shadow:0 4px 14px rgba(20,60,35,.25)}
+.rg input[type="datetime-local"]{width:min(13.5rem,100%);min-height:44px}
+.rg .rg-when{display:inline-block;min-width:4.6rem;font-size:.88rem;color:var(--rg-muted);font-weight:700}
+.rg .rg-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;width:100%;list-style:none;padding:0}
+.rg .rg-links li{max-width:none}
+.rg .rg-links a{display:flex;align-items:center;min-height:52px}
+
+/* 還沒輪到的步驟先退背景，只亮目前一步。 */
+.rg .rg-seq li:has(.rg-todo){outline:3px solid #f59e0b;outline-offset:2px}
+.rg .rg-seq li:has(.rg-todo)~li{opacity:.45;filter:grayscale(.6);outline:none}
+.rg .rg-seq li:has(.rg-todo)~li:hover{opacity:1;filter:none}
+.rg-admin .rg-admin-card.is-later{opacity:.5;filter:grayscale(.5)}
+.rg-admin .rg-admin-card.is-later:hover,.rg-admin .rg-admin-card.is-later:focus-within{opacity:1;filter:none}
+.rg .rg-steps li.done+li{outline:3px solid #f59e0b;outline-offset:2px;border-radius:12px}
+.rg .rg-steps li.done+li~li{opacity:.45;filter:grayscale(.6)}
+.rg .rg-steps li.done+li~li:hover{opacity:1;filter:none}
+.rg .rg-steps li.current~li{opacity:.45;filter:grayscale(.6)}
+.rg .rg-steps li.current~li:hover{opacity:1;filter:none}
+
+/* 第三輪 P0+P1：淡化收斂守對比、警告突出、說明可讀。 */
+.rg .rg-seq li:has(.rg-todo)~li{opacity:.78;filter:grayscale(.35)}
+.rg-admin .rg-admin-card.is-later{opacity:.8;filter:grayscale(.3)}
+.rg .rg-steps li.done+li~li,.rg .rg-steps li.current~li{opacity:.78;filter:grayscale(.35)}
+.rg .rg-legend+p{background:#fff7e8;border-left:6px solid #f59e0b;border-radius:0 10px 10px 0;padding:.7rem 1rem;color:#4a3505}
+.rg .rg-steps small{color:#33473c;font-size:.94rem;line-height:1.5}
+.rg .rg-steps li a{padding:.55rem .7rem}
+.rg .rg-seq li a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:.55rem;flex:1;min-height:44px}
+.rg .rg-jump a{background:#e3f2e7;border-color:#9fd0ae;color:#14532d;border-radius:999px}
+.rg .rg-jump a::before{content:"↓ ";font-weight:800}
+.rg-admin .rg-head{padding:.55rem 1rem}
+.rg-admin .rg-title{font-size:1.15rem}
+.rg form{padding-bottom:4.2rem}
+.rg .rg-warn{display:inline-block;background:#fff1d6;color:#7a4a00;border:1px solid #f0d9ae;border-radius:999px;padding:.15rem .65rem;font-weight:800}
+.rg table a.btn{min-height:48px;display:inline-flex;align-items:center}
