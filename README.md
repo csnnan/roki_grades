@@ -6,8 +6,8 @@
 
 1. 先備份網站資料庫。
 2. 將本儲存庫的檔案放到網站的 `modules/roki_grades/`，再到後台「模組管理」安裝。資料夾名稱必須是 `roki_grades`：
-   - 下載 ZIP（Code → Download ZIP）：解壓縮後把 `rokigrades-main` 改名為 `roki_grades`，放進 `modules/`。
-   - 或在 `modules/` 執行 `git clone https://github.com/csnnan/rokigrades.git roki_grades`；日後備份資料庫後執行 `git pull`，再到「模組管理」按更新。
+   - 下載 ZIP（Code → Download ZIP）：解壓縮後把 `roki_grades-main` 改名為 `roki_grades`，放進 `modules/`。
+   - 或在 `modules/` 執行 `git clone https://github.com/csnnan/roki_grades.git`；日後備份資料庫後執行 `git pull`，再到「模組管理」按更新。
 3. 在「群組」只給需要的群組模組存取權（教師、學生、家長、教務人員）；模組管理權只給負責整個系統的人。
    接著在前台「功能權限」勾選各群組可用的管理功能。
 4. 一班人數乘以評量項目超過約 900 格時，調高 PHP 的 `max_input_vars`。
