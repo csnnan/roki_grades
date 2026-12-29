@@ -42,6 +42,7 @@ try {
 } catch (Failure $e) {
     $error = $e->getMessage();
 }
-Page::manage('makeup', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'class' => $class, 'exams' => $exams, 'scope' => $scope, 'absences' => $absences,
+// 補考分數已被他人改過時顯示最新資料，不還原舊輸入。
+Page::manage('makeup', ['error' => $error, 'fresh' => $error === Page::l('absence_stale'), 'terms' => Terms::all(), 'term' => $term, 'class' => $class, 'exams' => $exams, 'scope' => $scope, 'absences' => $absences,
     'classes' => $term && !$scope ? Classes::get_all((int)$term['id']) : [], 'closed' => $class && Periods::closed($term, (int)$class['grade']),
     'rows' => $class && !$scope ? Gradebook::makeups($class, $term) : []]);

@@ -43,4 +43,4 @@ try {
 } catch (Failure $e) {
     $error = $e->getMessage();
 }
-Page::show('course', Gradebook::grid($course, $values, $base) + ['error' => $error]);
+Page::show('course', Gradebook::grid($course, $values, $base) + ['error' => $error, 'fresh' => true]);

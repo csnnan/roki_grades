@@ -117,9 +117,19 @@ final class Page
         return is_string($value) ? htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : $value;
     }
 
+    /** 送出失敗時要填回表單的原始輸入；密碼欄位與 Token 不得回到頁面，新增密碼欄位時要加進來。fresh 代表頁面須顯示最新資料，不還原。 */
+    private static function old(array $data): string
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($data['error'] ?? '') === '' || !empty($data['fresh'])) { return ''; }
+        $fields = array_filter(explode('&', (string)file_get_contents('php://input')),
+            static fn($pair) => !in_array(urldecode(explode('=', $pair, 2)[0]), ['password', 'current', 'again', 'XOOPS_TOKEN_REQUEST'], true));
+        return implode('&', $fields);
+    }
+
     private static function assign($tpl, array $data): void
     {
         $tpl->assign('rg', self::escape($data));
+        $tpl->assign('rg_old', self::escape(self::old($data)));
         $tpl->assign('rg_base', self::url());
         $tpl->assign('rg_version', self::version());
         $tpl->assign('rg_token', $GLOBALS['xoopsSecurity']->getTokenHTML());
@@ -156,6 +166,7 @@ final class Page
         require XOOPS_ROOT_PATH . '/header.php';
         self::noStore();
         $xoTheme->addStylesheet(self::url('assets/grades.css?v=' . self::version()));
+        if (self::old($data) !== '') { $xoTheme->addScript(self::url('assets/keep.js?v=' . self::version())); }
         if ($template === 'course') { $xoTheme->addScript(self::url('assets/entry.js?v=' . filemtime(dirname(__DIR__) . '/assets/entry.js'))); }
         if ($template === 'home' || str_starts_with($template, 'manage_')) { $xoTheme->addScript(self::url('assets/filter.js?v=' . self::version())); }
         if (str_starts_with($template, 'manage_')) { self::confirmAssets($xoTheme); }
@@ -192,6 +203,7 @@ final class Page
         self::noStore();
         xoops_cp_header();
         $GLOBALS['xoTheme']->addStylesheet(self::url('assets/grades.css?v=' . self::version()));
+        if (self::old($data) !== '') { $GLOBALS['xoTheme']->addScript(self::url('assets/keep.js?v=' . self::version())); }
         $tpl = new \XoopsTpl();
         self::assign($tpl, $data + ['simulating' => Simulation::banner()]);
         $tpl->display('db:op_roki_grades_admin_' . $template . '.tpl');
