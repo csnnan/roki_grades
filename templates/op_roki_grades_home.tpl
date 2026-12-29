@@ -2,7 +2,7 @@
 <details class="rg-setup"<{if $rg.setup.open}> open<{/if}>>
 <summary id="rg-setup-title">
 <span class="rg-setup-lead"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span class="rg-setup-heading"><{$smarty.const._MD_ROKIGRADES_SETUP_TITLE}></span></span>
-<span class="rg-setup-meta"><span class="rg-setup-count"><{$rg.setup.count|string_format:$smarty.const._MD_ROKIGRADES_SETUP_COUNT}></span><{if $rg.setup.open}><span class="rg-setup-status"><{$smarty.const._MD_ROKIGRADES_STATE_INCOMPLETE}></span><{/if}><span class="rg-setup-toggle" aria-hidden="true"></span></span>
+<span class="rg-setup-meta"><span class="rg-setup-count"><{$rg.setup.count|string_format:$smarty.const._MD_ROKIGRADES_SETUP_COUNT}></span><{if $rg.setup.open}><span class="rg-setup-status"><{$smarty.const._MD_ROKIGRADES_STATE_INCOMPLETE}></span><{elseif $rg.setup.more}><span class="rg-setup-status"><{$smarty.const._MD_ROKIGRADES_SETUP_MORE}></span><{/if}><span class="rg-setup-toggle" aria-hidden="true"></span></span>
 </summary>
 <div class="rg-setup-body">
 <div class="rg-setup-bar rg-p-<{$rg.setup.count}>" aria-hidden="true"><span></span></div>

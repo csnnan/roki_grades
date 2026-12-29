@@ -71,10 +71,28 @@ final class Terms
         $steps = [];
         foreach ($done as $page => $ok) {
             $no = count($steps) + 1;
-            $steps[] = ['no' => $no, 'path' => $page . '.php', 'name' => Page::l('setup_' . $no), 'help' => Page::l('setup_' . $no . '_help'),
+            $steps[] = ['no' => $no, 'page' => $page, 'path' => $page . '.php' . ($id ? '?term=' . $id : ''), 'name' => Page::l('setup_' . $no), 'help' => Page::l('setup_' . $no . '_help'),
                 'state' => $ok === null ? 'check' : ($ok ? 'done' : ($page === $next ? 'current' : 'todo'))];
         }
-        return ['steps' => $steps, 'count' => count(array_filter($required)), 'open' => $next !== false];
+        return ['steps' => $steps, 'count' => count(array_filter($required)), 'open' => $next !== false, 'more' => $next === false && !$done['notices']];
+    }
+
+    /** 設定頁上方的提示：這一步的狀態與下一步。必要步驟與通知單都完成後不再顯示；下一步只連到有權限的頁面。 */
+    public static function guide(string $page, ?array $term, array $menu): array
+    {
+        $setup = self::setup($term ?? self::pick(0));
+        $here = array_column($setup['steps'], null, 'page')[$page] ?? null;
+        if (!$here || (!$setup['open'] && !$setup['more'])) { return []; }
+        $next = null;
+        // 這一步還沒做完就不給下一步；必要步驟沒齊時，一律先回到第一個未完成的必要步驟。
+        if (in_array($here['state'], ['done', 'check'], true) || ($setup['open'] && $here['state'] === 'todo')) {
+            foreach ($setup['steps'] as $step) {
+                if ($setup['open'] ? $step['state'] === 'current' : $step['no'] > $here['no'] && $step['state'] !== 'done') { $next = $step; break; }
+            }
+            if ($next && !in_array($next['page'] . '.php', array_column($menu, 'path'), true)) { $next = null; }
+        }
+        return ['text' => Page::l('setup_guide', $here['no'], $here['name']), 'state' => $here['state'], 'help' => $here['help'],
+            'next' => $next ? ['path' => $next['path'], 'name' => Page::l('setup_next', $next['name'])] : null];
     }
 
     public static function components(int $termId): array

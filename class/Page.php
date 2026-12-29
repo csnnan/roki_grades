@@ -258,7 +258,8 @@ final class Page
     public static function manage(string $template, array $data): void
     {
         $can = Rights::mine();
-        self::show('manage_' . $template, ['can' => $can, 'menu' => Rights::menu($can, $template === 'bindings' ? 'bind' : $template)] + $data);
+        $menu = Rights::menu($can, $template === 'bindings' ? 'bind' : $template);
+        self::show('manage_' . $template, ['can' => $can, 'menu' => $menu, 'guide' => Terms::guide($template, $data['term'] ?? null, $menu)] + $data);
     }
 
     /** 站台後台頁面；入口須先載入 cp_header.php。 */

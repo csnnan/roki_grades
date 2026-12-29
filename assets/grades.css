@@ -102,6 +102,7 @@
 .rg .btn{border-radius:8px;font-weight:700;padding:.45rem 1rem}
 .rg .btn-primary{background:var(--rg-green);border:1.5px solid var(--rg-green-dark);color:#fff}
 .rg .btn-primary:hover,.rg .btn-primary:focus{background:var(--rg-green-dark);color:#fff;text-decoration:underline;text-underline-offset:.2em}
+.rg a.btn-primary:visited{color:#fff}
 .rg .btn-secondary{background:#fff;border:1.5px solid var(--rg-green);color:var(--rg-green-dark)}
 .rg .btn-secondary:hover,.rg .btn-secondary:focus{background:var(--rg-green-soft);color:var(--rg-green-dark);text-decoration:underline;text-underline-offset:.2em}
 .rg .rg-links{gap:.65rem;margin:.5rem 0}
@@ -408,6 +409,10 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-setup-toggle::before{content:"";width:.5rem;height:.5rem;border-right:2.5px solid #14532d;border-bottom:2.5px solid #14532d;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}
 .rg .rg-setup[open] .rg-setup-toggle::before{transform:translateY(2px) rotate(-135deg)}
 .rg .rg-setup-body{padding:1rem 1.2rem 1.15rem}
+.rg .rg-guide{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;background:#fffaf0;border:1.5px solid #e6cfa0;border-radius:12px;padding:.7rem 1rem;margin:0 0 1.1rem;color:#33473c}
+.rg .rg-guide p{margin:0;flex:1 1 16rem}
+.rg .rg-guide-state{display:inline-block;background:#ffefc7;border:1px solid #e5b869;color:#7a4100;font-size:.86rem;font-weight:800;padding:.1rem .6rem;border-radius:999px}
+.rg .rg-guide-state.done{background:#dcf1e2;border-color:#9ccbab;color:#14532d}
 .rg .rg-setup-bar{height:8px;border-radius:999px;background:#e1ece4;overflow:hidden;margin:0 0 .8rem}
 .rg .rg-setup-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14532d,#0f766e,#14919b);transition:width .25s ease}
 .rg .rg-setup-bar.rg-p-0 span{width:4%}
@@ -447,7 +452,7 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 /* 列印：放在最後才能蓋過上面的版面規則。表格不捲動、不截斷。 */
 @media print{
 .rg{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
-.rg .rg-nav,.rg .rg-filter,.rg .rg-jump,.rg .rg-setup{display:none!important}
+.rg .rg-nav,.rg .rg-filter,.rg .rg-jump,.rg .rg-setup,.rg .rg-guide{display:none!important}
 .rg .rg-shell:has(>.rg-nav){display:block}
 .rg .rg-title{color:#000!important}
 .rg .rg-links a.on,.rg .rg-state.public,.rg .btn-primary{color:#000}
