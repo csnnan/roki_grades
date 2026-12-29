@@ -177,6 +177,8 @@
 .rg thead th:first-child{z-index:3;background:var(--rg-green-soft)}
 .rg tbody tr:nth-child(even) th:first-child{background:#edf4ef}
 .rg tbody tr:hover th:first-child{background:#e0eee4}
+/* 首列第一格不是 th 的表格（成績單、班級成績、登錄成績）不固定第一欄，否則只有表頭留在原位、蓋住別欄。 */
+.rg table:not(:has(>tbody>tr:first-child>th:first-child)) :is(thead,tbody) th:first-child{left:auto}
 .rg form p{margin:.9rem 0}
 .rg p>label{font-weight:700;color:var(--rg-green-dark);margin-bottom:.3rem}
 .rg .rg-bar{background:#f2f7f3;border:1px solid var(--rg-line);border-radius:10px;padding:.7rem .9rem}
