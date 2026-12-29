@@ -449,6 +449,60 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 @media (prefers-reduced-motion:reduce){.rg .rg-setup summary,.rg .rg-setup-toggle::before,.rg .rg-setup-bar span,.rg .rg-steps li a{transition:none}.rg .rg-steps li a:hover{transform:none}}
 @media (forced-colors:active){.rg .rg-setup,.rg .rg-steps li a,.rg .rg-setup-count,.rg .rg-setup-status,.rg .rg-step-tag{border:1px solid CanvasText;box-shadow:none}.rg .rg-steps li.current a{outline:2px solid Highlight;outline-offset:2px}}
 
+/* 2026-12-29 後台成績設定美化：與前台一致的步驟卡片、獨立學期切換條、清楚狀態標籤。 */
+.rg-admin .rg-head{padding:.75rem 1.15rem}
+.rg-admin .rg-title{font-size:1.35rem}
+.rg-admin .rg-head-btn{margin-left:auto;background:#fff;color:#0f4023!important;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:.35rem 1rem;min-height:44px;gap:.45rem;font-size:.95rem;font-weight:800;text-decoration:none}
+.rg-admin .rg-head-btn:hover,.rg-admin .rg-head-btn:focus-visible{background:#e7f2ea;color:#0f4023!important;text-decoration:none}
+.rg-admin .rg-admin-intro{margin:.2rem 0 1rem;color:#33473c;font-size:.98rem;max-width:none}
+.rg-admin .rg-seq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:0 0 1.25rem;padding:0;list-style:none}
+.rg-admin .rg-seq li{display:flex;padding:0;border-radius:12px;border:1.5px solid #cfdcd3;background:#fff;box-shadow:0 1px 3px rgba(15,64,35,.05);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.rg-admin .rg-seq li:hover{transform:translateY(-2px);border-color:#14532d;box-shadow:0 6px 14px rgba(20,83,45,.11)}
+.rg-admin .rg-seq li a{display:flex;flex-direction:column;align-items:stretch;gap:.5rem;width:100%;padding:.8rem .9rem;text-decoration:none;color:#17301f;min-height:82px}
+.rg-admin .rg-seq-top{display:flex;align-items:center;justify-content:space-between;gap:.45rem;width:100%}
+.rg-admin .rg-seq strong{width:1.85rem;height:1.85rem;font-size:.9rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rg-admin .rg-seq-title{font-size:1rem;font-weight:800;color:#0f4023;line-height:1.35}
+.rg-admin .rg-seq li.is-done{background:#f1f9f3;border-color:#a8d5b6;box-shadow:none}
+.rg-admin .rg-seq li.is-done strong{background:#14532d;color:#fff}
+.rg-admin .rg-seq li.is-todo strong{background:#9a4600;color:#fff}
+.rg-admin .rg-seq li:has(.rg-todo){outline:none;background:#fffdf5;border:2px solid #d97706;border-left:5px solid #d97706;box-shadow:0 4px 12px rgba(217,119,6,.15)}
+.rg-admin .rg-seq li:has(.rg-todo)~li.is-todo{background:#fff;border:1.5px solid #e6cfa0;box-shadow:none}
+.rg-admin .rg-seq em{margin-left:0;font-style:normal;font-size:.8rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;white-space:nowrap}
+.rg-admin .rg-seq .rg-done,.rg-admin .rg-card-tag.rg-done{background:#dcf3e3;color:#14532d}
+.rg-admin .rg-seq .rg-todo,.rg-admin .rg-card-tag.rg-todo{background:#ffefc7;color:#7a4100;border:1px solid #e5b869}
+.rg-admin .rg-admin-term{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem 1rem;background:#eef6f0;border:1.5px solid #bfd7c6;border-radius:14px;padding:.75rem 1.1rem;margin:1.1rem 0}
+.rg-admin .rg-admin-term h4{display:inline-flex;align-items:center;gap:.5rem;margin:0;font-size:1.05rem;color:#0f4023}
+.rg-admin .rg-admin-term h4 i{color:#0f766e}
+.rg-admin .rg-admin-term .rg-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.55rem .75rem;margin:0;padding:0;background:transparent;border:0}
+.rg-admin .rg-admin-term .rg-bar label{margin:0;white-space:nowrap}
+.rg-admin .rg-admin-term .rg-bar select,.rg-admin .rg-admin-term .rg-bar .form-select{width:auto;min-width:13rem}
+.rg-admin .rg-admin-term .rg-bar .btn{width:auto;margin:0}
+.rg-admin .rg-admin-card{background:#fff;border:1.5px solid #cfe3d4;border-radius:14px;padding:1.1rem 1.25rem;margin:1rem 0;box-shadow:0 2px 8px rgba(15,64,35,.05);scroll-margin-top:1rem}
+.rg-admin .rg-admin-card.is-current{background:#fffdf7;border:2px solid #d97706;border-left:6px solid #d97706;box-shadow:0 4px 16px rgba(217,119,6,.12)}
+.rg-admin .rg-admin-card.is-done{border-color:#b8d8c2}
+.rg-admin .rg-card-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin:0 0 .65rem}
+.rg-admin .rg-card-head h4{display:inline-flex;align-items:center;gap:.6rem;margin:0;font-size:1.18rem;color:#0f4023}
+.rg-admin .rg-admin-card.is-done .rg-step-no{background:#14532d!important;color:#fff!important}
+.rg-admin .rg-admin-card.is-current .rg-step-no{background:#9a4600!important;color:#fff!important}
+.rg-admin .rg-card-tag{font-size:.84rem;font-weight:800;padding:.2rem .7rem;border-radius:999px;white-space:nowrap}
+.rg-admin .rg-admin-card>p{color:#33473c;border-left:3px solid #cfe3d4;padding-left:.75rem;margin:0 0 .85rem;max-width:none}
+.rg-admin .rg-admin-tools{margin:.85rem 0 .6rem}
+.rg-admin .rg-admin-details{margin:.65rem 0 0;border:1.5px solid #cfe3d4;border-radius:12px;background:#f8fbf9;overflow:hidden}
+.rg-admin .rg-admin-details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:48px;padding:.65rem 1rem;font-weight:800;color:#0f4023;cursor:pointer}
+.rg-admin .rg-admin-details summary::-webkit-details-marker{display:none}
+.rg-admin .rg-admin-details summary::after{content:"";width:.48rem;height:.48rem;border-right:2.5px solid #14532d;border-bottom:2.5px solid #14532d;transform:translateY(-2px) rotate(45deg);transition:transform .16s ease}
+.rg-admin .rg-admin-details[open] summary{border-bottom:1px solid #d8e6dc;background:#eef6f0}
+.rg-admin .rg-admin-details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.rg-admin .rg-admin-details .rg-grades{padding:.85rem 1rem;margin:0}
+.rg-admin .rg-admin-card h4{scroll-margin-top:2rem}
+.rg-admin .rg-head-btn:focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+.rg-admin .rg-admin-details summary:focus-visible,.rg-admin .rg-admin-details .rg-grades:focus-visible{outline:3px solid #14532d;outline-offset:-3px;border-radius:10px}
+@container (max-width:900px){.rg-admin .rg-seq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:560px){.rg-admin .rg-seq{grid-template-columns:1fr}}
+@media (max-width:768px){.rg-admin .rg-seq{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-admin .rg-admin-term{flex-direction:column;align-items:stretch}}
+@media (max-width:480px){.rg-admin .rg-seq{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rg-admin .rg-seq li,.rg-admin .rg-admin-details summary::after{transition:none}.rg-admin .rg-seq li:hover{transform:none}}
+
 /* 列印：放在最後才能蓋過上面的版面規則。表格不捲動、不截斷。 */
 @media print{
 .rg{background:none;border:0;border-radius:0;box-shadow:none;padding:0}

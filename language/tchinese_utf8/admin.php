@@ -228,6 +228,7 @@ define('_AM_ROKIGRADES_BACKEND_TODO', '待填');
 define('_AM_ROKIGRADES_BACKEND_COUNT', '✓ %s 科');
 define('_AM_ROKIGRADES_BACKEND_IMPORT', '待匯入');
 define('_AM_ROKIGRADES_BACKEND_GAPS', '有未填代號');
+define('_AM_ROKIGRADES_BACKEND_EMPTY', '尚無課程');
 define('_AM_ROKIGRADES_BACKEND_NAMES', '國中或國小、科目名稱由模組管理者在站台後台的「成績設定」修改。');
 define('_AM_ROKIGRADES_BACKEND_PLACE', '學校代碼已移到站台後台的「成績設定」。');
 define('_AM_ROKIGRADES_SIMULATE_HELP', '選一個人之後，成績系統會變成那個人看到的樣子，可做的事也和本人相同；儲存會真的生效，異動紀錄會同時記下你和被模擬的人。只在成績系統內有效，不影響網站其他地方。頁面上方會一直顯示提醒，按「結束模擬」就恢復。');
