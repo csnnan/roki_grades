@@ -215,7 +215,6 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-jump a:hover{border-color:var(--rg-green);color:var(--rg-green-dark);background:var(--rg-green-soft)}
 .rg h3[id]{scroll-margin-top:5rem}
 @media (min-width:992px){.rg form p:has(>label){display:inline-block;width:min(26rem,48%);vertical-align:top;margin-right:2%}.rg form p:has(textarea){display:block;width:100%}.rg form p:has(>label) .form-control,.rg form p:has(>label) .form-select{width:100%}}
-.rg form>button.btn-primary{position:sticky;bottom:1rem;box-shadow:0 0 0 4px #fff,0 4px 14px rgba(20,83,45,.28);z-index:2}
 .rg .text-danger{color:#b42318!important;font-weight:700}
 
 /* 2026-12-29 第一次設定清單：首頁最上方，照順序點著做。 */
@@ -248,7 +247,9 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-bar{display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
 .rg .rg-bar .form-control,.rg .rg-bar .form-select,.rg .rg-bar .btn{width:100%}
 .rg form p:has(>label){display:block;width:100%}
-.rg form>button.btn-primary{width:100%;min-height:56px;font-size:1.1rem}
+/* 只有手機全寬懸浮；桌機放在表單結尾靠左，貼近欄位，也不會蓋住姓名欄。 */
+.rg form{padding-bottom:4.2rem}
+.rg form>button.btn-primary{position:sticky;bottom:.8rem;z-index:2;width:100%;min-height:56px;font-size:1.1rem;box-shadow:0 4px 14px rgba(20,60,35,.25)}
 .rg thead th:first-child,.rg tbody th:first-child{width:7.5rem;max-width:7.5rem;min-width:6rem}
 .rg .rg-scroll{max-height:70vh}
 .rg h3{font-size:1.3rem;margin:1.4rem 0 .5rem}
@@ -326,7 +327,7 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 }
 
 /* 後台成績設定：與前台同一套活潑版式，四步卡片。 */
-.rg-admin .rg-admin-intro{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;color:var(--rg-muted)}
+.rg-admin .rg-admin-intro{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;color:var(--rg-muted)}
 .rg-admin .rg-admin-card{background:#fff;border:1.5px solid #cfe3d4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
 .rg-admin .rg-admin-card h4{display:flex;align-items:center;gap:.6rem;margin-top:.2rem}
 .rg-admin .rg-admin-card:nth-of-type(1) .rg-step-no{background:#14532d;color:#fff}
@@ -361,8 +362,7 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg button[value="period_hide"]:hover,.rg button[value="period_unlock"]:hover,.rg button[value="period_destroy"]:hover{background:#fdf0f0!important}
 .rg .rg-legend+p{font-size:.92rem;line-height:1.55;max-width:88ch}
 .rg .rg-cards,.rg .rg-class-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;width:100%}
-.rg form{padding-bottom:.4rem}
-.rg form>button[type="submit"].btn-primary{position:sticky;bottom:.8rem;float:right;box-shadow:0 4px 14px rgba(20,60,35,.25)}
+@media (min-width:769px){.rg form{padding-bottom:1rem}.rg form>button.btn-primary{display:flex;width:fit-content;margin-top:.5rem}.rg form:is(.rg-bar,.rg-filter)>button.btn-primary{margin-top:0}}
 .rg input[type="datetime-local"]{width:min(13.5rem,100%);min-height:44px}
 .rg .rg-when{display:inline-block;min-width:4.6rem;font-size:.88rem;color:var(--rg-muted);font-weight:700}
 .rg .rg-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;width:100%;list-style:none;padding:0}
@@ -383,7 +383,6 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-jump a::before{content:"↓ ";font-weight:800}
 .rg-admin .rg-head{padding:.55rem 1rem}
 .rg-admin .rg-title{font-size:1.15rem}
-.rg form{padding-bottom:4.2rem}
 .rg form.inline{padding-bottom:0}
 .rg .rg-bar form.inline{margin:0}
 .rg .rg-warn{display:inline-block;background:#fff1d6;color:#7a4a00;border:1px solid #f0d9ae;border-radius:999px;padding:.15rem .65rem;font-weight:800}
