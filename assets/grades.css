@@ -171,7 +171,7 @@
 .rg .btn-secondary:hover,.rg .btn-secondary:focus{background:#eef1ee;border-color:var(--rg-green);color:var(--rg-green-dark)}
 .rg .rg-links a{box-shadow:none;border-color:#c4cec6;color:var(--rg-ink)}
 .rg .rg-links a:hover{border-color:var(--rg-green);color:var(--rg-green-dark)}
-.rg .rg-scroll{max-height:75vh;overflow:auto}
+.rg .rg-scroll{position:relative;max-height:75vh;overflow:auto}
 .rg thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -2px 0 var(--rg-line)}
 .rg tbody th:first-child,.rg thead th:first-child{position:sticky;left:0;z-index:1;background:#fff}
 .rg thead th:first-child{z-index:3;background:var(--rg-green-soft)}
@@ -213,7 +213,7 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg h3[id]{scroll-margin-top:5rem}
 @media (min-width:992px){.rg form p:has(>label){display:inline-block;width:min(26rem,48%);vertical-align:top;margin-right:2%}.rg form p:has(textarea){display:block;width:100%}.rg form p:has(>label) .form-control,.rg form p:has(>label) .form-select{width:100%}}
 .rg form>button.btn-primary{position:sticky;bottom:1rem;box-shadow:0 0 0 4px #fff,0 4px 14px rgba(20,83,45,.28);z-index:2}
-.rg .text-danger,.rg [class*="danger"]{color:#b42318!important;font-weight:700}
+.rg .text-danger{color:#b42318!important;font-weight:700}
 
 /* 2026-12-29 第一次設定清單：首頁最上方，照順序點著做。 */
 .rg .rg-setup{background:#f2f7f3;border:1.5px solid var(--rg-line);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0 1.4rem}
@@ -256,7 +256,7 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 /* 2026-12-29 重新規劃（不照舊布局）：電腦左側功能欄＋右側作業區；
    手機頂部橫滑功能列＋單欄作業。同一套結構，依寬度換排法。 */
 @media (min-width:992px){
-.rg .rg-shell{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1.6rem;align-items:start}
+.rg .rg-shell:has(>.rg-nav){display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1.6rem;align-items:start}
 .rg .rg-shell .rg-nav{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;flex-direction:column;flex-wrap:nowrap;gap:1.2rem;padding:1rem;background:#fbfcfb;border:1.5px solid var(--rg-line);border-radius:14px}
 .rg .rg-shell .rg-menu-group{width:100%}
 .rg .rg-shell .rg-menu{display:flex;flex-direction:column;gap:.35rem}
@@ -295,7 +295,7 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-setup{background:linear-gradient(135deg,#fff7e8,#eef8f0);border-color:#f0d9ae}
 .rg .rg-steps li:nth-child(1) .rg-step-no{background:#14532d;color:#fff}
 .rg .rg-steps li:nth-child(2) .rg-step-no{background:#0f766e;color:#fff}
-.rg .rg-steps li:nth-child(3) .rg-step-no{background:#14919b;color:#fff}
+.rg .rg-steps li:nth-child(3) .rg-step-no{background:#0e7490;color:#fff}
 .rg .rg-steps li:nth-child(4) .rg-step-no{background:#b45309;color:#fff}
 .rg .rg-steps li:nth-child(5) .rg-step-no{background:#9a4a00;color:#fff}
 .rg .rg-steps li:nth-child(6) .rg-step-no{background:#5b3a9e;color:#fff}
@@ -306,14 +306,14 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-links li:nth-child(3n) a{border-left-color:#7c5cbf}
 .rg .rg-links a:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,83,45,.14)}
 .rg .btn-primary{background:linear-gradient(120deg,#14532d,#0f766e);border-color:#14532d}
-.rg .btn-primary:hover{background:linear-gradient(120deg,#0f766e,#14919b)}
+.rg .btn-primary:hover{background:linear-gradient(120deg,#0f4023,#0f766e)}
 .rg thead th{background:#dff2e4}
 @media (prefers-reduced-motion:reduce){.rg .rg-menu a,.rg .rg-steps a,.rg .rg-links a{transition:none}.rg .rg-menu a:hover,.rg .rg-steps a:hover,.rg .rg-links a:hover{transform:none}}
 
 /* 通用關鍵：依模組實際寬度切換，不依視窗。佈景主欄窄就自動改頂部列。 */
 .rg{container-type:inline-size}
 @container (max-width:900px){
-.rg .rg-shell{display:block}
+.rg .rg-shell:has(>.rg-nav){display:block}
 .rg .rg-shell .rg-nav{position:sticky;top:0;z-index:5;max-height:none;overflow-x:auto;overflow-y:hidden;flex-direction:row;flex-wrap:nowrap;padding:.6rem .2rem;border:0;border-bottom:1.5px solid var(--rg-line);border-radius:0}
 .rg .rg-shell .rg-menu-group{flex:0 0 auto;width:auto}
 .rg .rg-shell .rg-menu-label{display:none}
@@ -366,22 +366,12 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg .rg-links li{max-width:none}
 .rg .rg-links a{display:flex;align-items:center;min-height:52px}
 
-/* 還沒輪到的步驟先退背景，只亮目前一步。 */
+/* 目前一步加橘框；其餘不調透明度，以免文字對比低於 4.5:1。 */
 .rg .rg-seq li:has(.rg-todo){outline:3px solid #f59e0b;outline-offset:2px}
-.rg .rg-seq li:has(.rg-todo)~li{opacity:.45;filter:grayscale(.6);outline:none}
-.rg .rg-seq li:has(.rg-todo)~li:hover{opacity:1;filter:none}
-.rg-admin .rg-admin-card.is-later{opacity:.5;filter:grayscale(.5)}
-.rg-admin .rg-admin-card.is-later:hover,.rg-admin .rg-admin-card.is-later:focus-within{opacity:1;filter:none}
+.rg .rg-seq li:has(.rg-todo)~li{outline:none}
 .rg .rg-steps li.done+li{outline:3px solid #f59e0b;outline-offset:2px;border-radius:12px}
-.rg .rg-steps li.done+li~li{opacity:.45;filter:grayscale(.6)}
-.rg .rg-steps li.done+li~li:hover{opacity:1;filter:none}
-.rg .rg-steps li.current~li{opacity:.45;filter:grayscale(.6)}
-.rg .rg-steps li.current~li:hover{opacity:1;filter:none}
 
-/* 第三輪 P0+P1：淡化收斂守對比、警告突出、說明可讀。 */
-.rg .rg-seq li:has(.rg-todo)~li{opacity:.78;filter:grayscale(.35)}
-.rg-admin .rg-admin-card.is-later{opacity:.8;filter:grayscale(.3)}
-.rg .rg-steps li.done+li~li,.rg .rg-steps li.current~li{opacity:.78;filter:grayscale(.35)}
+/* 第三輪 P0+P1：警告突出、說明可讀。 */
 .rg .rg-legend+p{background:#fff7e8;border-left:6px solid #f59e0b;border-radius:0 10px 10px 0;padding:.7rem 1rem;color:#4a3505}
 .rg .rg-steps small{color:#33473c;font-size:.94rem;line-height:1.5}
 .rg .rg-steps li a{padding:.55rem .7rem}
@@ -393,3 +383,23 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 .rg form{padding-bottom:4.2rem}
 .rg .rg-warn{display:inline-block;background:#fff1d6;color:#7a4a00;border:1px solid #f0d9ae;border-radius:999px;padding:.15rem .65rem;font-weight:800}
 .rg table a.btn{min-height:48px;display:inline-flex;align-items:center}
+
+/* 鍵盤移動時，欄位不被黏在底部的儲存鈕蓋住。 */
+.rg form :is(input,select,textarea,button,a){scroll-margin-bottom:6rem}
+
+/* 列印：放在最後才能蓋過上面的版面規則。表格不捲動、不截斷。 */
+@media print{
+.rg{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.rg .rg-nav,.rg .rg-filter,.rg .rg-jump,.rg .rg-setup{display:none!important}
+.rg .rg-shell:has(>.rg-nav){display:block}
+.rg .rg-title{color:#000!important}
+.rg .rg-links a.on,.rg .rg-state.public,.rg .btn-primary{color:#000}
+.rg .rg-scroll{overflow:visible;max-height:none;border:0}
+.rg table{min-width:0;font-size:9pt}
+.rg th,.rg td{white-space:normal;word-break:normal;padding:1mm}
+.rg thead th,.rg thead th.n,.rg thead th:first-child,.rg tbody th:first-child,.rg td.wrap{position:static;width:auto;min-width:0;max-width:none;word-break:normal}
+.rg tbody th{white-space:nowrap}
+.rg input.score{width:2.6rem;min-height:0;padding:0!important;border:0!important}
+@supports (field-sizing:content){.rg input.score{field-sizing:content;width:auto}}
+.rg form>button.btn-primary{position:static!important;float:none!important}
+}
