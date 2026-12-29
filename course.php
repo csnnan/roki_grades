@@ -6,7 +6,10 @@ use XoopsModules\Roki_grades\{Access, Failure, Gradebook, Page, Sheet};
 require_once __DIR__ . '/header.php';
 $id = Page::int('id');
 $error = '';
-$values = $base = $result = null;
+$result = null;
+// 先讀輸入：頁面逾時（Token 失效）時才能保留老師剛輸入的成績；寫入仍須先通過 Page::check()。
+$values = Request::getArray('s', [], 'POST');
+$base = json_decode(Request::getString('base', '', 'POST'), true);
 try {
     $course = Access::course($id);
 } catch (Failure $e) {
@@ -16,8 +19,6 @@ try {
     switch (Page::op()) {
         case 'score_update':
             Page::check();
-            $values = Request::getArray('s', [], 'POST');
-            $base = json_decode(Request::getString('base', '', 'POST'), true);
             // 表單最後一欄未送達代表被 max_input_vars 截斷，不可當成已儲存。
             if (!is_array($base) || Request::getString('complete', '', 'POST') !== '1') { throw Failure::of('form_truncated'); }
             $result = Gradebook::save($course, $values, $base);
