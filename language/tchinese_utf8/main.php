@@ -23,6 +23,7 @@ define('_MD_ROKIGRADES_SETUP_DONE', '已建立學期');
 define('_MD_ROKIGRADES_SETUP_FIRST', '先做這一步');
 define('_MD_ROKIGRADES_TERM_LABEL', '%s 學年度第 %s 學期');
 define('_MD_ROKIGRADES_BLANK', '空白');
+define('_MD_ROKIGRADES_REQUIRED', '必填');
 define('_MD_ROKIGRADES_SAVE', '儲存');
 define('_MD_ROKIGRADES_SAVED_COUNT', '已儲存 %d 筆異動');
 define('_MD_ROKIGRADES_LOGIN_REQUIRED', '請先登入');
@@ -142,6 +143,7 @@ define('_MD_ROKIGRADES_LOCKED_NOTICE', '目前不開放登錄，僅供檢視。'
 define('_MD_ROKIGRADES_PRINT', '列印');
 define('_MD_ROKIGRADES_PRINT_CLASS', '列印全班成績單');
 define('_MD_ROKIGRADES_CARD_FINAL_HIDDEN', '學期成績尚未公布。');
+define('_MD_ROKIGRADES_CARD', '成績單');
 define('_MD_ROKIGRADES_CARD_NONE', '本學期目前沒有可查詢的已公布成績。');
 define('_MD_ROKIGRADES_DRAFT', '校內草稿，尚未公布');
 define('_MD_ROKIGRADES_CARD_NOTE', '考科的定期成績由筆試與多元依比例計算。領域成績依各科節數加權；補考及格以及格分數登錄。「免計」項目不列入計算。');

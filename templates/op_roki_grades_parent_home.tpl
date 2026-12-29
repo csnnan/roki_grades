@@ -1,5 +1,5 @@
 <h3><{$smarty.const._MD_ROKIGRADES_PARENT_TITLE}></h3>
-<{if $rg.error}><div class="rg-error" role="alert"><{$rg.error}></div><{/if}>
+<{if $rg.error}><div id="rg-error" class="rg-error" role="alert"><{$rg.error}></div><{/if}>
 <p><{$smarty.const._MD_ROKIGRADES_PARENT_ACCOUNT}> <strong><{$rg.account}></strong></p>
 <{foreach $rg.students as $s}>
 <p><strong><{$s.name}></strong>（<{$s.relation}>）</p>

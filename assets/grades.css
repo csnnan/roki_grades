@@ -29,6 +29,7 @@
 .rg-links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
 .rg-links a{display:flex;align-items:center;min-height:44px;border:1px solid #1f5f8b;padding:.4rem .8rem;border-radius:4px;text-decoration:none}
 .rg p>label{display:block;margin-bottom:.2rem}
+.rg .rg-required{color:#b3261e;font-size:1rem;font-weight:400;white-space:nowrap}
 @media print{.rg .noprint{display:none}}
 .rg .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .rg .rg-check{display:flex;align-items:center;gap:.5rem;margin:.25rem 0}
@@ -54,7 +55,7 @@
 .rg .rg-menu i{width:1.2em;text-align:center}
 @media (max-width:640px){.rg .rg-menu{display:grid;grid-template-columns:1fr 1fr}.rg .rg-menu a{height:100%;padding:.35rem .6rem}}
 .rg .rg-filter{display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:flex-end;background:#f4f7f9;color:#1d2b35;border:1px solid #d3dce2;border-radius:6px;padding:.7rem .9rem;margin:.75rem 0}
-.rg .rg-filter label{display:block;font-size:1rem}
+.rg .rg-filter label{display:block}
 .rg .rg-filter .form-select,.rg .rg-filter .form-control{display:block;min-width:8rem;margin-top:.15rem}
 .rg .rg-filter input[type=search]{min-width:13rem}
 .rg .rg-filter output{align-self:center}

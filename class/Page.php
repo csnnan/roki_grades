@@ -157,10 +157,37 @@ final class Page
         return implode('&', $fields);
     }
 
+    /** 送出失敗的動作；空字串表示不是送出失敗。keep.js 據此找到表單。 */
+    private static function failed(array $data): string
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($data['error'] ?? '') !== '' ? Request::getCmd('op', '', 'POST') : '';
+    }
+
+    /** 瀏覽器標題，未跳脫。成績單不含學生姓名，以免留在共用電腦的瀏覽紀錄。 */
+    private static function title(string $template, array $data): string
+    {
+        $name = match ($template) {
+            'home' => self::l('home'),
+            'card' => self::l('card') . ' ' . $data['card']['term'],
+            'course' => $data['title'],
+            'homeroom' => $data['term']['label'] . ' ' . $data['class']['name'],
+            'claim' => self::l('claim'),
+            'parent_claim' => self::l('parent_add'),
+            'parent_password' => self::l('parent_change'),
+            'parent_register' => self::l('parent_register'),
+            'parent_login', 'parent_home' => self::l('parent_title'),
+            'manage_bindings' => self::l('feature_bind'),
+            default => self::l('feature_' . substr($template, strlen('manage_'))),
+        };
+        return $name . ' - ' . self::l('title');
+    }
+
     private static function assign($tpl, array $data): void
     {
         $tpl->assign('rg', self::escape($data));
         $tpl->assign('rg_old', self::escape(self::old($data)));
+        $tpl->assign('rg_op', self::failed($data));
+        $tpl->assign('rg_field', Failure::field((string)($data['error'] ?? '')));
         $tpl->assign('rg_login', self::$login);
         $tpl->assign('rg_who', self::$who);
         $tpl->assign('rg_base', self::url());
@@ -192,6 +219,7 @@ final class Page
     {
         global $xoopsTpl, $xoTheme, $xoopsConfig, $xoopsUser, $xoopsModule, $xoopsOption, $xoopsLogger, $xoopsUserIsAdmin, $xoopsRequestUri;
         $GLOBALS['xoopsOption']['template_main'] = 'roki_grades_index.tpl';
+        $GLOBALS['xoopsOption']['xoops_pagetitle'] = self::escape(self::title($template, $data));
         $data['now_op'] = $template;
         // 家長頁有自己的標題。
         // 家長頁的身分與網站帳號無關，不受模擬影響。
@@ -202,7 +230,7 @@ final class Page
         require XOOPS_ROOT_PATH . '/header.php';
         self::noStore();
         $xoTheme->addStylesheet(self::asset('grades.css'));
-        if (self::old($data) !== '') { $xoTheme->addScript(self::asset('keep.js')); }
+        if (self::failed($data) !== '') { $xoTheme->addScript(self::asset('keep.js')); }
         if (self::$login !== '') { $xoTheme->addScript(self::asset('alive.js')); }
         if ($template === 'course') { $xoTheme->addScript(self::asset('entry.js')); }
         if ($template === 'home' || str_starts_with($template, 'manage_')) { $xoTheme->addScript(self::asset('filter.js')); }
@@ -240,7 +268,7 @@ final class Page
         self::noStore();
         xoops_cp_header();
         $GLOBALS['xoTheme']->addStylesheet(self::asset('grades.css'));
-        if (self::old($data) !== '') { $GLOBALS['xoTheme']->addScript(self::asset('keep.js')); }
+        if (self::failed($data) !== '') { $GLOBALS['xoTheme']->addScript(self::asset('keep.js')); }
         if (self::$login !== '') { $GLOBALS['xoTheme']->addScript(self::asset('alive.js')); }
         $tpl = new \XoopsTpl();
         self::assign($tpl, $data + ['simulating' => Simulation::banner()]);

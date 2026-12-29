@@ -29,6 +29,6 @@
 <p><label for="rg-exam-notes"><{$smarty.const._AM_ROKIGRADES_NOTICE_EXAM_NOTES}></label><textarea id="rg-exam-notes" class="form-control" name="exam_notes" rows="4" maxlength="1000"><{$rg.settings.exam_notes}></textarea></p>
 <p><label for="rg-city-notes"><{$smarty.const._AM_ROKIGRADES_NOTICE_CITY_NOTES}></label><textarea id="rg-city-notes" class="form-control" name="city_notes" rows="6" maxlength="1500"><{$rg.settings.city_notes}></textarea></p>
 <p><label for="rg-city-school"><{$smarty.const._AM_ROKIGRADES_NOTICE_CITY_SCHOOL}></label><textarea id="rg-city-school" class="form-control" name="city_school" rows="4" maxlength="1000"><{$rg.settings.city_school}></textarea></p>
-<p><label for="rg-daily"><{$smarty.const._AM_ROKIGRADES_NOTICE_DAILY_RATIO}></label><input id="rg-daily" class="score" type="number" name="daily" value="<{$rg.settings.daily}>" min="0" max="100" required></p><p><{$smarty.const._AM_ROKIGRADES_NOTICE_DAILY_HELP}></p>
+<p><label for="rg-daily"><{$smarty.const._AM_ROKIGRADES_NOTICE_DAILY_RATIO}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-daily" class="score" type="number" name="daily" value="<{$rg.settings.daily}>" min="0" max="100" required></p><p><{$smarty.const._AM_ROKIGRADES_NOTICE_DAILY_HELP}></p>
 <button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form>
 <{/if}>

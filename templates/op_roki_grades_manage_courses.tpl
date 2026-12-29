@@ -2,7 +2,7 @@
 <{include file="db:sub_roki_grades_term.tpl" page="courses.php"}>
 <h3><{$smarty.const._AM_ROKIGRADES_COURSES_IMPORT}></h3><p><{$smarty.const._AM_ROKIGRADES_COURSES_HELP}></p>
 <p><a class="btn btn-secondary" href="<{$rg_base}>courses.php?op=course_template"><{$smarty.const._AM_ROKIGRADES_TEMPLATE}></a></p>
-<form method="post" enctype="multipart/form-data" action="<{$rg_base}>courses.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="course_import"><p><label for="rg-file"><{$smarty.const._MD_ROKIGRADES_FILE}></label><input id="rg-file" class="form-control" type="file" name="file" accept=".xlsx,.csv" required></p><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_IMPORT}></button></form>
+<form method="post" enctype="multipart/form-data" action="<{$rg_base}>courses.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="course_import"><p><label for="rg-file"><{$smarty.const._MD_ROKIGRADES_FILE}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-file" class="form-control" type="file" name="file" accept=".xlsx,.csv" required></p><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_IMPORT}></button></form>
 <{include file="db:sub_roki_grades_filter.tpl" list="rg-courses"}>
 <div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_COURSES_CAPTION}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_COURSES_CAPTION}></caption>

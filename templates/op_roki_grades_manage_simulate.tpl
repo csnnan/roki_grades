@@ -2,7 +2,7 @@
 <p><{$smarty.const._AM_ROKIGRADES_SIMULATE_HELP}></p>
 <h4><{$smarty.const._AM_ROKIGRADES_SIMULATE_ANY}></h4>
 <form method="post" action="<{$rg_base}>simulate.php" class="rg-bar"><{$rg_token}><input type="hidden" name="op" value="simulate_account">
-<label for="rg-uname"><{$smarty.const._AM_ROKIGRADES_AUDIT_USER}></label><input id="rg-uname" class="form-control" name="uname" maxlength="60" autocomplete="off" required>
+<label for="rg-uname"><{$smarty.const._AM_ROKIGRADES_AUDIT_USER}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-uname" class="form-control" name="uname" maxlength="60" autocomplete="off" required>
 <button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_SIMULATE_START}></button></form>
 <{if $rg.term}><{include file="db:sub_roki_grades_term.tpl" page="simulate.php"}>
 <h4><{$smarty.const._AM_ROKIGRADES_SIMULATE_FAMILY}></h4>

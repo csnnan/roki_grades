@@ -1,12 +1,12 @@
 <div class="rg rg-admin"><div class="rg-head"><h3 class="rg-title"><{$smarty.const._MD_ROKIGRADES_TITLE}></h3><span class="rg-version">v<{$rg_version}></span></div>
 <{include file="db:sub_roki_grades_simulating.tpl"}>
-<{if $rg.error}><div class="rg-note" role="alert"><{$rg.error|nl2br}></div><{/if}>
+<{if $rg.error}><div id="rg-error" class="rg-note" role="alert"><{$rg.error|nl2br}></div><{/if}>
 <p class="rg-admin-intro"><{$smarty.const._AM_ROKIGRADES_BACKEND_HELP}> <a class="btn btn-secondary" href="<{$rg_base}>index.php"><{$smarty.const._AM_ROKIGRADES_BACKEND_FRONT}></a></p>
 <ol class="rg-seq">
-<li><a href="#rg-admin-school"><strong>1</strong><span><{$smarty.const._AM_ROKIGRADES_SCHOOL}></span><{if $rg.school}><em class="rg-done">✓ 已填</em><{else}><em class="rg-todo">待填</em><{/if}></a></li>
+<li><a href="#rg-admin-school"><strong>1</strong><span><{$smarty.const._AM_ROKIGRADES_SCHOOL}></span><{if $rg.school}><em class="rg-done"><{$smarty.const._AM_ROKIGRADES_BACKEND_DONE}></em><{else}><em class="rg-todo"><{$smarty.const._AM_ROKIGRADES_BACKEND_TODO}></em><{/if}></a></li>
 <{if $rg.term}><li><a href="#rg-admin-level"><strong>2</strong><span><{$smarty.const._AM_ROKIGRADES_LEVEL}></span><em class="rg-done">✓</em></a></li>
-<li><a href="#rg-admin-catalog"><strong>3</strong><span><{$smarty.const._AM_ROKIGRADES_CATALOG}></span><{if $rg.catalog}><em class="rg-done">✓ <{$rg.catalog|@count}> 科</em><{else}><em class="rg-todo">待匯入</em><{/if}></a></li>
-<li><a href="#rg-admin-subjects"><strong>4</strong><span><{$smarty.const._AM_ROKIGRADES_BACKEND_SUBJECTS}></span><{if $rg.gaps}><em class="rg-todo">有未填代號</em><{else}><em class="rg-done">✓</em><{/if}></a></li><{/if}>
+<li><a href="#rg-admin-catalog"><strong>3</strong><span><{$smarty.const._AM_ROKIGRADES_CATALOG}></span><{if $rg.catalog}><em class="rg-done"><{$rg.catalog|@count|string_format:$smarty.const._AM_ROKIGRADES_BACKEND_COUNT}></em><{else}><em class="rg-todo"><{$smarty.const._AM_ROKIGRADES_BACKEND_IMPORT}></em><{/if}></a></li>
+<li><a href="#rg-admin-subjects"><strong>4</strong><span><{$smarty.const._AM_ROKIGRADES_BACKEND_SUBJECTS}></span><{if $rg.gaps}><em class="rg-todo"><{$smarty.const._AM_ROKIGRADES_BACKEND_GAPS}></em><{else}><em class="rg-done">✓</em><{/if}></a></li><{/if}>
 </ol>
 <section class="rg-admin-card" aria-labelledby="rg-admin-school">
 <h4 id="rg-admin-school"><span class="rg-step-no" aria-hidden="true">1</span><{$smarty.const._AM_ROKIGRADES_SCHOOL}></h4>
@@ -28,7 +28,7 @@
 <h4 id="rg-admin-catalog"><span class="rg-step-no" aria-hidden="true">3</span><{$smarty.const._AM_ROKIGRADES_CATALOG}></h4>
 <p><{$smarty.const._AM_ROKIGRADES_CATALOG_HELP}></p>
 <form method="post" enctype="multipart/form-data" action="<{$rg_base}>admin/index.php?term=<{$rg.term.id}>" class="rg-bar"><{$rg_token}><input type="hidden" name="op" value="catalog_import">
-<label for="rg-catalog"><{$smarty.const._MD_ROKIGRADES_FILE}></label><input id="rg-catalog" type="file" name="file" accept=".xlsx,.csv" required><button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_CATALOG_IMPORT}></button></form>
+<label for="rg-catalog"><{$smarty.const._MD_ROKIGRADES_FILE}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-catalog" type="file" name="file" accept=".xlsx,.csv" required><button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_CATALOG_IMPORT}></button></form>
 <{if $rg.catalog}><p><a class="btn btn-secondary" href="<{$rg_base}>admin/index.php?op=catalog_export&amp;term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_CATALOG_EXPORT}></a></p>
 <details><summary><{$rg.catalog|@count|string_format:$smarty.const._AM_ROKIGRADES_CATALOG_VIEW}></summary><div class="rg-grades"><table class="outer">
 <caption style="caption-side: top;"><{$smarty.const._AM_ROKIGRADES_CATALOG}></caption>
@@ -50,6 +50,6 @@
 <{if $g.locked}><tr><td colspan="3"><{$smarty.const._AM_ROKIGRADES_BACKEND_LOCKED}></td></tr><{/if}></tbody></table><{/foreach}></div>
 <input type="hidden" name="complete" value="1"><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form><{/if}>
 </section><{/if}><{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>
-<{if $rg_old}><div id="rg-old" hidden data-old="<{$rg_old}>"></div><{/if}>
+<{if $rg_op}><div id="rg-old" hidden data-op="<{$rg_op}>" data-field="<{$rg_field}>" data-old="<{$rg_old}>"></div><{/if}>
 <{if $rg_login}><div id="rg-expired" data-who="<{$rg_who}>" class="rg-error" role="alert" tabindex="-1" hidden><{$smarty.const._MD_ROKIGRADES_LOGIN_EXPIRED}> <a href="<{$rg_login}>" target="_blank" rel="noopener"><{$smarty.const._MD_ROKIGRADES_LOGIN_AGAIN}></a></div><{/if}>
 </div>

@@ -3,9 +3,9 @@
 <{assign var=act value="`$rg_base`bindings.php"}><{if $rg.class}><{assign var=act value="`$rg_base`bindings.php?class=`$rg.class.id`"}><{/if}>
 <h4><{$smarty.const._MD_ROKIGRADES_BINDING_UPDATE}></h4>
 <form method="post" action="<{$act}>" data-confirm="<{$smarty.const._MD_ROKIGRADES_CONFIRM_BINDING}>"><{$rg_token}>
-<p><label for="rg-no"><{$smarty.const._MD_ROKIGRADES_STUDENT_NO}></label><input id="rg-no" class="form-control" name="student_no" value="<{$rg.input.student_no|default:''}>" required maxlength="30" autocomplete="off"></p>
+<p><label for="rg-no"><{$smarty.const._MD_ROKIGRADES_STUDENT_NO}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-no" class="form-control" name="student_no" value="<{$rg.input.student_no|default:''}>" required maxlength="30" autocomplete="off"></p>
 <p><label for="rg-uname"><{$smarty.const._MD_ROKIGRADES_BINDING_UNAME}></label><input id="rg-uname" class="form-control" name="uname" value="<{$rg.input.uname|default:''}>" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"></p>
-<p><label for="rg-why"><{$smarty.const._MD_ROKIGRADES_BINDING_WHY}></label><input id="rg-why" class="form-control" name="why" value="<{$rg.input.why|default:''}>" required maxlength="100"></p>
+<p><label for="rg-why"><{$smarty.const._MD_ROKIGRADES_BINDING_WHY}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-why" class="form-control" name="why" value="<{$rg.input.why|default:''}>" required maxlength="100"></p>
 <div class="rg-bar"><button type="submit" class="btn btn-primary" name="op" value="binding_update"><{$smarty.const._MD_ROKIGRADES_BINDING_SUBMIT}></button><button type="submit" class="btn btn-secondary" name="op" value="binding_destroy"><{$smarty.const._MD_ROKIGRADES_BINDING_DESTROY}></button></div>
 </form>
 <h4><{$smarty.const._MD_ROKIGRADES_PENDING}></h4>

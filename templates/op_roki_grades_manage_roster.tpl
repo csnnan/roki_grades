@@ -22,7 +22,7 @@
 <{else}>
 <h3><{$smarty.const._AM_ROKIGRADES_ROSTER_IMPORT}></h3><p><{$smarty.const._AM_ROKIGRADES_ROSTER_HELP}></p>
 <p><a class="btn btn-secondary" href="<{$rg_base}>roster.php?op=roster_template"><{$smarty.const._AM_ROKIGRADES_TEMPLATE}></a></p>
-<form method="post" enctype="multipart/form-data" action="<{$rg_base}>roster.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="roster_import"><p><label for="rg-file"><{$smarty.const._MD_ROKIGRADES_FILE}></label><input id="rg-file" class="form-control" type="file" name="file" accept=".xlsx,.csv" required></p><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_IMPORT}></button></form>
+<form method="post" enctype="multipart/form-data" action="<{$rg_base}>roster.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="roster_import"><p><label for="rg-file"><{$smarty.const._MD_ROKIGRADES_FILE}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-file" class="form-control" type="file" name="file" accept=".xlsx,.csv" required></p><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_IMPORT}></button></form>
 <h3><{$smarty.const._MD_ROKIGRADES_CLASSES}></h3>
 <{include file="db:sub_roki_grades_filter.tpl" list="rg-classes"}>
 <div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_CLASSES}>"><table class="table table-bordered">
