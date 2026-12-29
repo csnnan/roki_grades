@@ -1,7 +1,6 @@
 <div class="rg rg-admin"><div class="rg-head"><h3 class="rg-title"><{$smarty.const._MD_ROKIGRADES_TITLE}></h3><span class="rg-version">v<{$rg_version}></span></div>
 <{include file="db:sub_roki_grades_simulating.tpl"}>
 <{if $rg.error}><div class="rg-note" role="alert"><{$rg.error|nl2br}></div><{/if}>
-<{if $rg_old}><div id="rg-old" hidden data-old="<{$rg_old}>"></div><{/if}>
 <p class="rg-admin-intro"><{$smarty.const._AM_ROKIGRADES_BACKEND_HELP}> <a class="btn btn-secondary" href="<{$rg_base}>index.php"><{$smarty.const._AM_ROKIGRADES_BACKEND_FRONT}></a></p>
 <ol class="rg-seq">
 <li><a href="#rg-admin-school"><strong>1</strong><span><{$smarty.const._AM_ROKIGRADES_SCHOOL}></span><{if $rg.school}><em class="rg-done">✓ 已填</em><{else}><em class="rg-todo">待填</em><{/if}></a></li>
@@ -50,4 +49,7 @@
 <td><{if $s.first}><input class="score" name="code[<{$g.grade}>][<{$s.id}>]" value="<{$s.code}>" inputmode="numeric" maxlength="4" aria-label="<{$g.grade}> <{$smarty.const._AM_ROKIGRADES_GRADE}> <{$s.label}> <{$smarty.const._AM_ROKIGRADES_UPLOAD_CODES}>"><{if $s.merged}> <{$s.label}><{/if}><{else}><{$s.label|string_format:$smarty.const._AM_ROKIGRADES_BACKEND_MERGED}><{/if}></td></tr><{/foreach}>
 <{if $g.locked}><tr><td colspan="3"><{$smarty.const._AM_ROKIGRADES_BACKEND_LOCKED}></td></tr><{/if}></tbody></table><{/foreach}></div>
 <input type="hidden" name="complete" value="1"><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form><{/if}>
-</section><{/if}></div>
+</section><{/if}><{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>
+<{if $rg_old}><div id="rg-old" hidden data-old="<{$rg_old}>"></div><{/if}>
+<{if $rg_login}><div id="rg-expired" class="rg-error" role="alert" tabindex="-1" hidden><{$smarty.const._MD_ROKIGRADES_LOGIN_EXPIRED}> <a href="<{$rg_login}>" target="_blank" rel="noopener"><{$smarty.const._MD_ROKIGRADES_LOGIN_AGAIN}></a></div><{/if}>
+</div>

@@ -27,6 +27,8 @@ define('_MD_ROKIGRADES_SAVE', '儲存');
 define('_MD_ROKIGRADES_SAVED_COUNT', '已儲存 %d 筆異動');
 define('_MD_ROKIGRADES_LOGIN_REQUIRED', '請先登入');
 define('_MD_ROKIGRADES_DENIED', '沒有權限或資料不存在');
+define('_MD_ROKIGRADES_LOGIN_EXPIRED', '登入已到期，這次還沒有儲存；輸入的內容都還在這一頁。請在新視窗重新登入，再回到這裡按一次儲存。');
+define('_MD_ROKIGRADES_LOGIN_AGAIN', '重新登入（另開新視窗）');
 define('_MD_ROKIGRADES_TOKEN_EXPIRED', '頁面已逾時，請重新送出');
 define('_MD_ROKIGRADES_TEXT_LONG', '文字不可超過 %d 字');
 define('_MD_ROKIGRADES_FORM_TRUNCATED', '表單資料不完整，未儲存任何成績。請改用 Excel 匯入，或請網站管理者調高 max_input_vars。');

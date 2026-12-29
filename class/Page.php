@@ -6,6 +6,9 @@ use Xmf\Request;
 /** 頁面共用：語系、Token、轉址與輸出。指派給樣板的字串一律先跳脫。 */
 final class Page
 {
+    /** 需登入頁面的登入網址；空字串表示目前頁面不需登入。 */
+    private static string $login = '';
+
     public static function l(string $key, ...$args): string
     {
         // 一般頁面用 _MD_，僅管理頁使用的用 _AM_（由 allow() 載入）。
@@ -31,6 +34,19 @@ final class Page
     public static function requireLogin(): void
     {
         if (!Access::real()) { redirect_header(XOOPS_URL . '/user.php', 3, self::l('login_required')); exit; }
+        self::alive(XOOPS_URL . '/user.php');
+    }
+
+    /** 通過登入檢查後呼叫：回應 assets/alive.js 送出前的查詢。自訂標頭只有同站腳本送得出來，故可附上新 Token。 */
+    public static function alive(string $login): void
+    {
+        self::$login = $login;
+        if (($_SERVER['HTTP_X_RG_ALIVE'] ?? '') === '') { return; }
+        $GLOBALS['xoopsLogger']->activated = false;
+        self::noStore();
+        header('X-Rg-Token: ' . $GLOBALS['xoopsSecurity']->createToken());
+        http_response_code(204);
+        exit;
     }
 
     /** 寫入型 op 開頭必呼叫：限 POST 且須帶有效的一次性 Token。 */
@@ -130,6 +146,7 @@ final class Page
     {
         $tpl->assign('rg', self::escape($data));
         $tpl->assign('rg_old', self::escape(self::old($data)));
+        $tpl->assign('rg_login', self::$login);
         $tpl->assign('rg_base', self::url());
         $tpl->assign('rg_version', self::version());
         $tpl->assign('rg_token', $GLOBALS['xoopsSecurity']->getTokenHTML());
@@ -167,6 +184,7 @@ final class Page
         self::noStore();
         $xoTheme->addStylesheet(self::url('assets/grades.css?v=' . self::version()));
         if (self::old($data) !== '') { $xoTheme->addScript(self::url('assets/keep.js?v=' . self::version())); }
+        if (self::$login !== '') { $xoTheme->addScript(self::url('assets/alive.js?v=' . self::version())); }
         if ($template === 'course') { $xoTheme->addScript(self::url('assets/entry.js?v=' . filemtime(dirname(__DIR__) . '/assets/entry.js'))); }
         if ($template === 'home' || str_starts_with($template, 'manage_')) { $xoTheme->addScript(self::url('assets/filter.js?v=' . self::version())); }
         if (str_starts_with($template, 'manage_')) { self::confirmAssets($xoTheme); }
@@ -204,6 +222,7 @@ final class Page
         xoops_cp_header();
         $GLOBALS['xoTheme']->addStylesheet(self::url('assets/grades.css?v=' . self::version()));
         if (self::old($data) !== '') { $GLOBALS['xoTheme']->addScript(self::url('assets/keep.js?v=' . self::version())); }
+        if (self::$login !== '') { $GLOBALS['xoTheme']->addScript(self::url('assets/alive.js?v=' . self::version())); }
         $tpl = new \XoopsTpl();
         self::assign($tpl, $data + ['simulating' => Simulation::banner()]);
         $tpl->display('db:op_roki_grades_admin_' . $template . '.tpl');

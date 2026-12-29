@@ -22,6 +22,7 @@
 .rg a:focus-visible,.rg button:focus-visible,.rg input:focus-visible,.rg select:focus-visible,.rg .rg-scroll:focus-visible{outline:3px solid #1f5f8b;outline-offset:2px}
 .rg .bad{color:#b3261e;font-weight:700}
 .rg-error{border:1px solid #b3261e;background:#fdf0ef;color:#7a1a14;padding:.6rem .9rem;white-space:pre-line;margin:.75rem 0}
+.rg .rg-error a{color:inherit;text-decoration:underline}
 .rg-note{border:1px solid #b9c4cc;background:#f4f7f9;color:#1d2b35;padding:.6rem .9rem;margin:.75rem 0}
 .rg form.inline{display:inline-block;margin:0 .35rem .35rem 0}
 .rg-bar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:.75rem 0}

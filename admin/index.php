@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/preloads/autoloader.php';
 xoops_loadLanguage('main', 'roki_grades');
 Simulation::verify();
 Page::allow('permissions');
+Page::alive(XOOPS_URL . '/user.php');
 $error = '';
 $term = null;
 try {

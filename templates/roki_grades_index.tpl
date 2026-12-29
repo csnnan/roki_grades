@@ -10,9 +10,11 @@
 <span id="rg-confirm" hidden data-title="<{$smarty.const._MD_ROKIGRADES_CONFIRM_TITLE}>" data-ok="<{$smarty.const._MD_ROKIGRADES_CONFIRM_OK}>" data-cancel="<{$smarty.const._MD_ROKIGRADES_CONFIRM_CANCEL}>"></span>
 <{/if}>
 <div class="rg-main">
-<{if $rg_old}><div id="rg-old" hidden data-old="<{$rg_old}>"></div><{/if}>
 <{* 沒有選單的頁面由各自的樣板顯示錯誤，這裡再顯示會重複。 *}><{if $rg.menu|default:[] and $rg.error|default:''}><div class="rg-error" role="alert"><{$rg.error}></div><{/if}>
 <{include file="db:op_roki_grades_`$rg.now_op`.tpl"}>
+<{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>
+<{if $rg_old}><div id="rg-old" hidden data-old="<{$rg_old}>"></div><{/if}>
+<{if $rg_login}><div id="rg-expired" class="rg-error" role="alert" tabindex="-1" hidden><{$smarty.const._MD_ROKIGRADES_LOGIN_EXPIRED}> <a href="<{$rg_login}>" target="_blank" rel="noopener"><{$smarty.const._MD_ROKIGRADES_LOGIN_AGAIN}></a></div><{/if}>
 </div>
 </div>
 </div>
