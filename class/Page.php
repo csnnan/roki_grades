@@ -166,6 +166,8 @@ final class Page
         header_register_callback(static function () {
             header('Cache-Control: private, no-store');
             header('Referrer-Policy: same-origin');
+            // 核心在頁面送達後才寫入工作階段；先寫入，使用者立刻送出時 Token 才不會還沒存好。整頁此時已組好，不會再產生 Token。
+            session_write_close();
         });
     }
 
