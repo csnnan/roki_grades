@@ -3,6 +3,7 @@
 .rg h3:first-child{margin-top:.5rem}
 .rg h4{font-size:1.25rem;margin:1.5rem 0 .5rem}
 .rg p{max-width:46rem}
+.rg p>a:not(.btn){text-decoration:underline}
 .rg caption{text-align:left;color:inherit;font-weight:700;padding:.25rem 0}
 .rg-scroll{overflow-x:auto;margin:.5rem 0 1rem}
 .rg table{border-collapse:collapse;font-size:inherit;font-variant-numeric:tabular-nums;width:auto;min-width:50%}
@@ -18,7 +19,7 @@
 .rg .form-control,.rg .form-select{width:auto;min-width:14rem;max-width:100%}
 .rg input.score{width:5rem;text-align:right;padding:.25rem .4rem}
 .rg input.score:invalid{outline:2px solid #b3261e}
-.rg a:focus-visible,.rg button:focus-visible,.rg input:focus-visible,.rg select:focus-visible{outline:3px solid #1f5f8b;outline-offset:2px}
+.rg a:focus-visible,.rg button:focus-visible,.rg input:focus-visible,.rg select:focus-visible,.rg .rg-scroll:focus-visible{outline:3px solid #1f5f8b;outline-offset:2px}
 .rg .bad{color:#b3261e;font-weight:700}
 .rg-error{border:1px solid #b3261e;background:#fdf0ef;color:#7a1a14;padding:.6rem .9rem;white-space:pre-line;margin:.75rem 0}
 .rg-note{border:1px solid #b9c4cc;background:#f4f7f9;color:#1d2b35;padding:.6rem .9rem;margin:.75rem 0}
@@ -33,6 +34,7 @@
 .rg .rg-check input{width:1.5rem;min-height:1.5rem}
 .rg .rg-check label{margin:0;min-height:44px;display:flex;align-items:center}
 .rg td input[type=checkbox]{width:1.5rem;min-height:1.5rem}
+.rg .rg-cell{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
 .rg-links a.on{background:#1f5f8b;color:#fff}
 .rg input.name{width:8rem;padding:.25rem .4rem}
 .rg tr.own>*,.rg td.mine{background:#e3f0e6;color:#1d2b35;font-weight:700}
@@ -45,7 +47,9 @@
 .rg .rg-menu a,.rg .rg-menu a:visited{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .8rem;border-radius:6px;color:#fff;text-decoration:none;border-bottom:3px solid transparent}
 .rg .rg-menu a:hover{background:#2a5674;color:#fff}
 .rg .rg-menu a.on,.rg .rg-menu a.on:visited{background:#fff;color:#17384f;font-weight:700;border-bottom-color:#e8a33d}
-.rg .rg-menu a:focus-visible{outline-color:#ffd47f;outline-offset:-3px}
+/* 佈景以 !important 統一焦點顏色，在深藍底上對比不足，故此處也須 !important。 */
+.rg .rg-menu a:focus-visible{outline-color:#ffd47f!important;outline-offset:-3px}
+.rg .rg-menu a.on:focus-visible{outline-color:#1f5f8b!important}
 .rg .rg-menu i{width:1.2em;text-align:center}
 @media (max-width:640px){.rg .rg-menu{display:grid;grid-template-columns:1fr 1fr}.rg .rg-menu a{height:100%;padding:.35rem .6rem}}
 .rg .rg-filter{display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:flex-end;background:#f4f7f9;color:#1d2b35;border:1px solid #d3dce2;border-radius:6px;padding:.7rem .9rem;margin:.75rem 0}

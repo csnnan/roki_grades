@@ -6,7 +6,7 @@
 <ul class="rg-legend"><li><strong><{$smarty.const._MD_ROKIGRADES_PERIOD_PUBLIC}></strong>：<{$smarty.const._AM_ROKIGRADES_LEGEND_PUBLIC}></li><li><strong><{$smarty.const._MD_ROKIGRADES_PERIOD_READY}></strong>：<{$smarty.const._AM_ROKIGRADES_LEGEND_READY}></li><li><strong><{$smarty.const._MD_ROKIGRADES_PERIOD_OPEN}></strong>：<{$smarty.const._AM_ROKIGRADES_LEGEND_OPEN}></li></ul>
 <p><{$smarty.const._AM_ROKIGRADES_STATE_HELP}></p>
 <h3><{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}></h3>
-<div class="rg-scroll"><table class="table table-bordered">
+<div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_COMPONENT_PUBLISH}></caption>
 <thead><tr><th scope="col" class="n"><{$smarty.const._AM_ROKIGRADES_PERIOD}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_GRADE}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_COMPONENT}></th><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_WEIGHT}></th><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_PROGRESS}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_STATUS}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_MANUAL}></th></tr></thead><tbody>
 <{foreach $rg.board as $p}><{assign var=span value=$p.items|@count}><{foreach $p.items as $c}><tr><{if $c@first}><td class="n" rowspan="<{$span}>"><{$p.no}></td><td rowspan="<{$span}>"><{$p.scope}></td><{/if}><th scope="row"><{$c.name}></th><td class="n"><{$c.weight}></td><td class="n"><{$c.progress}></td>
@@ -16,7 +16,7 @@
 </tbody></table></div>
 <h3><{$smarty.const._AM_ROKIGRADES_SCHEDULE}></h3><p><{$smarty.const._AM_ROKIGRADES_SCHEDULE_HELP}></p>
 <form method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="op" value="period_update">
-<div class="rg-scroll"><table class="table table-bordered">
+<div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_SCHEDULE}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_SCHEDULE}></caption>
 <thead><tr><th scope="col" class="n"><{$smarty.const._AM_ROKIGRADES_PERIOD}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_GRADE}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_PERIOD_ENTRY}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_PERIOD_VIEW}></th></tr></thead><tbody>
 <{foreach $rg.board as $p}><tr><th scope="row" class="n"><{$p.no}></th><td><{$p.scope}></td><{foreach $p.inputs as $i}><{if $i@index is even}><td><{else}><br><{/if}><span class="rg-when"><{$i.label}></span> <input type="datetime-local" name="<{$i.key}>[<{$p.no}>][<{$p.grade}>]" value="<{$i.value}>" min="2000-01-01T00:00" max="2099-12-31T23:59" aria-label="<{$p.name}> <{$p.scope}> <{$i.label}>"><{if $i.text}><br><span class="rg-when"></span> <small><{$i.text}></small><{/if}><{if $i@index is odd}></td><{/if}><{/foreach}></tr><{/foreach}>
@@ -30,7 +30,7 @@
 <{foreach $rg.board as $p}><{if $p.grade}><form class="inline" data-confirm="<{$smarty.const._AM_ROKIGRADES_CONFIRM_MERGE}>" method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="no" value="<{$p.no}>"><input type="hidden" name="grade" value="<{$p.grade}>"><button type="submit" class="btn btn-secondary" name="op" value="period_destroy"><{$p.name}> <{$p.scope}>：<{$smarty.const._AM_ROKIGRADES_SPLIT_REMOVE}></button></form><{/if}><{/foreach}>
 <h3><{$smarty.const._MD_ROKIGRADES_SETTINGS}></h3><{if $rg.settled}><p><{$smarty.const._MD_ROKIGRADES_SETTINGS_LOCKED}></p><{else}><p><{$smarty.const._AM_ROKIGRADES_COMPONENT_HELP}></p>
 <form method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="op" value="term_update">
-<div class="rg-scroll"><table class="table table-bordered">
+<div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_SETTINGS}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._MD_ROKIGRADES_SETTINGS}></caption>
 <thead><tr><th scope="col"><{$smarty.const._MD_ROKIGRADES_COMPONENT}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_WEIGHT}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_KIND}></th></tr></thead><tbody>
 <{foreach $rg.components as $c}><tr><td><input type="hidden" name="cid[]" value="<{$c.id}>"><input name="name[]" value="<{$c.name}>" maxlength="40" aria-label="<{$smarty.const._MD_ROKIGRADES_COMPONENT}> <{$c@iteration}>"></td><td><input class="score" name="weight[]" value="<{$c.weight}>" inputmode="decimal" aria-label="<{$smarty.const._MD_ROKIGRADES_WEIGHT}> <{$c@iteration}>"></td><td><select class="form-select" name="kind[]" aria-label="<{$smarty.const._AM_ROKIGRADES_KIND}> <{$c@iteration}>"><option value="0"><{$smarty.const._AM_ROKIGRADES_KIND_REGULAR}></option><option value="1"<{if $c.is_exam}> selected<{/if}>><{$smarty.const._AM_ROKIGRADES_KIND_EXAM}></option></select></td></tr><{/foreach}>

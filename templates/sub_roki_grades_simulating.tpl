@@ -1,3 +1,3 @@
-<{if $rg.simulating|default:[]}><form method="post" action="<{$rg_base}>simulate.php" class="rg-simulating" role="status"><{$rg_token}><input type="hidden" name="op" value="simulate_stop">
-<span><strong><{$rg.simulating.name|string_format:$smarty.const._MD_ROKIGRADES_SIMULATING}></strong> <{$smarty.const._MD_ROKIGRADES_SIMULATING_HELP}><{if $rg.simulating.closed}> <{$smarty.const._MD_ROKIGRADES_SIMULATING_CLOSED}><{/if}></span>
+<{if $rg.simulating|default:[]}><form method="post" action="<{$rg_base}>simulate.php" class="rg-simulating"><{$rg_token}><input type="hidden" name="op" value="simulate_stop">
+<span role="status"><strong><{$rg.simulating.name|string_format:$smarty.const._MD_ROKIGRADES_SIMULATING}></strong> <{$smarty.const._MD_ROKIGRADES_SIMULATING_HELP}><{if $rg.simulating.closed}> <{$smarty.const._MD_ROKIGRADES_SIMULATING_CLOSED}><{/if}></span>
 <button type="submit" class="btn btn-light"><{$smarty.const._MD_ROKIGRADES_SIMULATE_STOP}></button> <a href="<{$rg_base}>simulate.php"><{$smarty.const._MD_ROKIGRADES_SIMULATE_SWITCH}></a></form><{/if}>

@@ -21,7 +21,7 @@
 <form method="post" action="<{$rg_base}>notices.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="notice_update">
 <p><label for="rg-school"><{$smarty.const._AM_ROKIGRADES_NOTICE_SCHOOL}></label><input id="rg-school" class="form-control" name="school" value="<{$rg.settings.school}>" maxlength="40"></p>
 <{if $rg.exams}><h4><{$smarty.const._AM_ROKIGRADES_NOTICE_DUES}></h4><p><{$smarty.const._AM_ROKIGRADES_NOTICE_DUES_HELP}></p>
-<div class="rg-scroll"><table class="table table-bordered">
+<div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_NOTICE_DUES}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.term.label}> <{$smarty.const._AM_ROKIGRADES_NOTICE_DUES}></caption>
 <thead><tr><th scope="col"><{$smarty.const._AM_ROKIGRADES_NOTICE_EXAM_PICK}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_NOTICE_EXAM}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_NOTICE_CITY}></th></tr></thead><tbody>
 <{foreach $rg.exams as $e}><tr><th scope="row"><{$e.name}></th><td><input type="date" name="due[<{$e.id}>][exam]" value="<{$e.exam_due}>" aria-label="<{$e.name}> <{$smarty.const._MD_ROKIGRADES_NOTICE_EXAM}>"></td><td><input type="date" name="due[<{$e.id}>][city]" value="<{$e.city_due}>" aria-label="<{$e.name}> <{$smarty.const._MD_ROKIGRADES_NOTICE_CITY}>"></td></tr><{/foreach}>

@@ -5,7 +5,7 @@
 <{if $rg.periods}><ul class="rg-legend"><{foreach $rg.periods as $p}><li><strong><{$p.name}></strong>：<{$p.text}></li><{/foreach}></ul><{/if}>
 <form method="post" action="<{$rg_base}>course.php?id=<{$rg.id}>"><{$rg_token}>
 <input type="hidden" name="op" value="score_update"><input type="hidden" name="base" value="<{$rg.base}>">
-<div class="rg-scroll"><table class="table table-bordered">
+<div class="rg-scroll" tabindex="0" role="region" aria-label="<{$rg.title}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$rg.title}></caption>
 <thead><tr><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_SEAT}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_STUDENT_NO}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_NAME}></th><{foreach $rg.heads as $h}><th scope="col" class="n"><{$h}></th><{/foreach}><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_FINAL}></th></tr></thead>
 <tbody><{foreach $rg.students as $s}><tr><td class="n"><{$s.seat_no}></td><td><{$s.student_no}></td><th scope="row"><{$s.name}></th>

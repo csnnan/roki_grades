@@ -2,7 +2,7 @@
 <h4><{$smarty.const._MD_ROKIGRADES_MY_STUDENTS}></h4>
 <{foreach $rg.students as $s}>
 <p><strong><{$s.name}></strong>（<{$s.relation}>）</p>
-<ul class="rg-links"><{foreach $s.terms as $t}><li><a href="<{$rg_base}>card.php?student=<{$s.id}>&amp;term=<{$t.id}>"><{$t.label}></a></li><{/foreach}></ul>
+<ul class="rg-links"><{foreach $s.terms as $t}><li><a href="<{$rg_base}>card.php?student=<{$s.id}>&amp;term=<{$t.id}>"><span class="visually-hidden"><{$s.name}> </span><{$t.label}></a></li><{/foreach}></ul>
 <{/foreach}>
 <{/if}>
 <{if $rg.courses or $rg.classes or $rg.can.classes or $rg.can.scores}>

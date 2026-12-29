@@ -1,8 +1,9 @@
+<h3><{$smarty.const._MD_ROKIGRADES_FEATURE_AUDIT}></h3>
 <form method="get" action="<{$rg_base}>audit.php" class="rg-filter"><label for="rg-kind"><{$smarty.const._AM_ROKIGRADES_AUDIT_KIND}><select id="rg-kind" class="form-select" name="kind"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option><{foreach $rg.kinds as $k}><option value="<{$k.key}>"<{if $k.key == $rg.kind}> selected<{/if}>><{$k.name}></option><{/foreach}></select></label>
 <label for="rg-q"><{$smarty.const._AM_ROKIGRADES_AUDIT_SEARCH}><input id="rg-q" class="form-control" type="search" name="q" value="<{$rg.query}>" maxlength="60" autocomplete="off"></label>
 <button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_AUDIT_FIND}></button><{if $rg.query !== '' or $rg.kind}><a class="btn btn-secondary" href="<{$rg_base}>audit.php"><{$smarty.const._MD_ROKIGRADES_FILTER_CLEAR}></a><{/if}></form>
 <p><{$rg.total|string_format:$smarty.const._AM_ROKIGRADES_AUDIT_TOTAL}></p>
-<{if !$rg.rows}><p><{$smarty.const._AM_ROKIGRADES_AUDIT_EMPTY}></p><{else}><div class="rg-scroll"><table class="table table-bordered">
+<{if !$rg.rows}><p><{$smarty.const._AM_ROKIGRADES_AUDIT_EMPTY}></p><{else}><div class="rg-scroll" tabindex="0" role="region" aria-label="<{$smarty.const._AM_ROKIGRADES_AUDIT_CAPTION}>"><table class="table table-bordered">
 <caption style="caption-side: top;"><{$smarty.const._AM_ROKIGRADES_AUDIT_CAPTION}></caption>
 <thead><tr><th scope="col"><{$smarty.const._AM_ROKIGRADES_AUDIT_TIME}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_AUDIT_USER}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_ACTION}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_AUDIT_DETAIL}></th></tr></thead><tbody>
 <{foreach $rg.rows as $r}><tr><td><{$r.time}></td><td><{$r.user}></td><td><{$r.action}></td><td class="wrap"><{$r.detail}></td></tr><{/foreach}></tbody></table></div><{/if}>
