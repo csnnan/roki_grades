@@ -1,3 +1,6 @@
 *.xlsx
 *.csv
 *.zip
+CLAUDE.md
+MODULE-CHECK.md
+.agents/
