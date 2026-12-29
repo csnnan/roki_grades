@@ -1,0 +1,10 @@
+<div class="rg-filter" data-list="<{$list}>"<{if $first|default:false}> data-first="<{$smarty.const._MD_ROKIGRADES_FILTER_FIRST}>"<{/if}> data-count="<{$smarty.const._MD_ROKIGRADES_FILTER_COUNT}>" data-none="<{$smarty.const._MD_ROKIGRADES_FILTER_NONE}>" role="group" aria-label="<{$smarty.const._MD_ROKIGRADES_FILTER}>" hidden>
+<label hidden><{$smarty.const._MD_ROKIGRADES_FILTER_GRADE}><select class="form-select" data-key="grade" aria-label="<{$smarty.const._MD_ROKIGRADES_FILTER_GRADE}>"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option></select></label>
+<label hidden><{$smarty.const._MD_ROKIGRADES_CLASS}><select class="form-select" data-key="class" aria-label="<{$smarty.const._MD_ROKIGRADES_CLASS}>"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option></select></label>
+<label hidden><{$smarty.const._MD_ROKIGRADES_SUBJECT}><select class="form-select" data-key="subject" aria-label="<{$smarty.const._MD_ROKIGRADES_SUBJECT}>"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option></select></label>
+<label hidden><{$smarty.const._MD_ROKIGRADES_DOMAIN}><select class="form-select" data-key="domain" aria-label="<{$smarty.const._MD_ROKIGRADES_DOMAIN}>"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option></select></label>
+<label hidden><{$smarty.const._MD_ROKIGRADES_TEACHER}><select class="form-select" data-key="teacher" aria-label="<{$smarty.const._MD_ROKIGRADES_TEACHER}>"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option></select></label>
+<label hidden><{$smarty.const._MD_ROKIGRADES_HOMEROOM}><select class="form-select" data-key="homeroom" aria-label="<{$smarty.const._MD_ROKIGRADES_HOMEROOM}>"><option value=""><{$smarty.const._MD_ROKIGRADES_FILTER_ALL}></option></select></label>
+<label><{$smarty.const._MD_ROKIGRADES_FILTER_WORD}><input class="form-control" type="search" maxlength="60" autocomplete="off" aria-label="<{$smarty.const._MD_ROKIGRADES_FILTER_WORD}>"></label>
+<button type="button" class="btn btn-secondary"><{$smarty.const._MD_ROKIGRADES_FILTER_CLEAR}></button>
+<output aria-live="polite"></output></div>

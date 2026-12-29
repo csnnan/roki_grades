@@ -1,0 +1,250 @@
+<?php
+namespace XoopsModules\Rokigrades;
+
+/** 讀取 XLSX／CSV 第一張工作表，並輸出 XLSX。 */
+final class Sheet
+{
+    private const MAX_FILE = 5242880;
+    private const MAX_XML = 41943040;
+    private const MAX_ROWS = 5000;
+    private const MAX_COLUMNS = 60;
+
+    /** @return array<int,array<int,string>> 以實際列號為鍵 */
+    // 名冊與成績含個資，只在記憶體解析後即丟棄；TadUpFiles 會把原檔留在 uploads，因此不採用（見 docs/spec.md）。
+    public static function upload(string $field): array
+    {
+        $file = $_FILES[$field] ?? null;
+        if (!is_array($file) || !is_string($file['tmp_name'] ?? null) || $file['error'] !== UPLOAD_ERR_OK
+            || !is_uploaded_file($file['tmp_name'])) {
+            throw Failure::of('file_missing');
+        }
+        return self::read($file['tmp_name']);
+    }
+
+    public static function read(string $path): array
+    {
+        if (filesize($path) > self::MAX_FILE) { throw Failure::of('file_large'); }
+        $head = (string)file_get_contents($path, false, null, 0, 4);
+        if ($head === "\xD0\xCF\x11\xE0") { throw Failure::of('file_xls'); }
+        $rows = $head === "PK\x03\x04" ? self::xlsx($path) : self::csv((string)file_get_contents($path));
+        $rows = array_filter($rows, static fn($row) => implode('', $row) !== '');
+        if (count($rows) < 2) { throw Failure::of('file_empty'); }
+        return $rows;
+    }
+
+    private static function csv(string $data): array
+    {
+        if (strncmp($data, "\xEF\xBB\xBF", 3) === 0) { $data = substr($data, 3); }
+        if (!mb_check_encoding($data, 'UTF-8')) {
+            if (!mb_check_encoding($data, 'CP950')) { throw Failure::of('file_encoding'); }
+            $data = mb_convert_encoding($data, 'UTF-8', 'CP950');
+        }
+        if (strpos($data, "\0") !== false) { throw Failure::of('file_invalid'); }
+        $stream = fopen('php://temp', 'w+b');
+        fwrite($stream, $data);
+        rewind($stream);
+        $rows = [];
+        $number = 0;
+        while (($row = fgetcsv($stream, null, ',', '"', '')) !== false) {
+            if (++$number > self::MAX_ROWS) { throw Failure::of('file_rows', self::MAX_ROWS); }
+            $rows[$number] = array_map(static fn($v) => self::clean((string)$v), array_slice($row, 0, self::MAX_COLUMNS));
+        }
+        fclose($stream);
+        return $rows;
+    }
+
+    private static function clean(string $value): string
+    {
+        // 含全形空白與不換行空白。
+        return (string)preg_replace('/^[\s\x{00A0}\x{3000}]+|[\s\x{00A0}\x{3000}]+$/u', '', $value);
+    }
+
+    private static function xml(\ZipArchive $zip, string $name, bool $required = true): ?\SimpleXMLElement
+    {
+        $stat = $zip->statName($name);
+        if ($stat === false) {
+            if ($required) { throw Failure::of('file_invalid'); }
+            return null;
+        }
+        // 限制解壓後大小並拒絕 DTD，防止壓縮炸彈與外部實體。
+        if ($stat['size'] > self::MAX_XML) { throw Failure::of('file_large'); }
+        $data = $zip->getFromName($name, self::MAX_XML);
+        if ($data === false || stripos($data, '<!DOCTYPE') !== false) { throw Failure::of('file_invalid'); }
+        $old = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($data, \SimpleXMLElement::class, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($old);
+        if ($xml === false) { throw Failure::of('file_invalid'); }
+        return $xml;
+    }
+
+    private static function richText(\SimpleXMLElement $node): string
+    {
+        // 只取文字本身，不含注音 rPh。
+        $text = '';
+        foreach ($node->children() as $name => $child) {
+            if ($name === 't') { $text .= (string)$child; } elseif ($name === 'r') { $text .= (string)$child->t; }
+        }
+        return $text;
+    }
+
+    private static function xlsx(string $path): array
+    {
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) { throw Failure::of('file_invalid'); }
+        try {
+            $workbook = self::xml($zip, 'xl/workbook.xml');
+            $first = $workbook->sheets->sheet[0] ?? null;
+            if ($first === null) { throw Failure::of('file_invalid'); }
+            $id = (string)$first->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
+            $target = '';
+            foreach (self::xml($zip, 'xl/_rels/workbook.xml.rels')->Relationship as $relation) {
+                if ((string)$relation['Id'] === $id) { $target = (string)$relation['Target']; }
+            }
+            $shared = [];
+            $strings = self::xml($zip, 'xl/sharedStrings.xml', false);
+            if ($strings) { foreach ($strings->si as $item) { $shared[] = self::richText($item); } }
+            $sheet = self::xml($zip, $target !== '' && $target[0] === '/' ? substr($target, 1) : 'xl/' . $target);
+            $rows = [];
+            $number = 0;
+            foreach ($sheet->sheetData->row as $row) {
+                $number = isset($row['r']) ? (int)$row['r'] : $number + 1;
+                $values = [];
+                $column = -1;
+                foreach ($row->c as $cell) {
+                    $column = preg_match('/^([A-Z]{1,3})\d+$/D', (string)$cell['r'], $m) ? self::columnIndex($m[1]) : $column + 1;
+                    if ($column >= self::MAX_COLUMNS) { continue; }
+                    $values[$column] = self::clean(self::cell($cell, $shared));
+                }
+                if (implode('', $values) === '') { continue; }
+                if (count($rows) >= self::MAX_ROWS) { throw Failure::of('file_rows', self::MAX_ROWS); }
+                $rows[$number] = array_replace(array_fill(0, max(array_keys($values)) + 1, ''), $values);
+            }
+            return $rows;
+        } finally {
+            $zip->close();
+        }
+    }
+
+    private static function cell(\SimpleXMLElement $cell, array $shared): string
+    {
+        $type = (string)$cell['t'];
+        $value = (string)$cell->v;
+        if ($type === 's') { return $shared[(int)$value] ?? ''; }
+        if ($type === 'inlineStr') { return self::richText($cell->is); }
+        if ($type === 'e') { return $value === '' ? '#ERROR' : $value; }
+        if (($type === '' || $type === 'n') && preg_match('/[.eE]/', $value) && is_numeric($value)) {
+            // 消除 Excel 儲存的二進位尾數，例如 85.300000000000011。
+            return rtrim(rtrim(sprintf('%.6F', (float)$value), '0'), '.');
+        }
+        return $value;
+    }
+
+    private static function columnIndex(string $letters): int
+    {
+        $index = 0;
+        foreach (str_split($letters) as $letter) { $index = $index * 26 + ord($letter) - 64; }
+        return $index - 1;
+    }
+
+    /** 依標題名稱對應欄位，回傳 [列號 => [鍵 => 值]]。 */
+    public static function records(array $rows, array $columns, array $required): array
+    {
+        $header = array_shift_preserve($rows);
+        $map = [];
+        foreach ($header as $index => $title) {
+            foreach ($columns as $key => $names) {
+                if ($title === '' || !in_array($title, (array)$names, true)) { continue; }
+                if (isset($map[$key])) { throw Failure::of('column_duplicate', $title); }
+                $map[$key] = $index;
+            }
+        }
+        $missing = array_diff($required, array_keys($map));
+        if ($missing) {
+            throw Failure::of('column_missing', implode('、', array_map(static fn($key) => ((array)$columns[$key])[0], $missing)));
+        }
+        $records = [];
+        foreach ($rows as $number => $row) {
+            foreach ($map as $key => $index) { $records[$number][$key] = $row[$index] ?? ''; }
+        }
+        return $records;
+    }
+
+    /** 所有文字以 inlineStr 寫入，Excel 不會把內容當公式執行。 */
+    public static function build(array $rows): string
+    {
+        $xml = '';
+        $width = 1;
+        foreach (array_values($rows) as $r => $row) {
+            $width = max($width, count($row));
+            $xml .= '<row r="' . ($r + 1) . '">';
+            foreach (array_values($row) as $value) {
+                $xml .= is_int($value) || is_float($value) ? '<c s="0"><v>' . $value . '</v></c>'
+                    : '<c s="' . ($r === 0 ? 2 : 1) . '" t="inlineStr"><is><t xml:space="preserve">'
+                        . htmlspecialchars((string)$value, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</t></is></c>';
+            }
+            $xml .= '</row>';
+        }
+        $main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+        $rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        $head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+        $ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+        $parts = [
+            '[Content_Types].xml' => '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                . '<Default Extension="xml" ContentType="application/xml"/>'
+                . '<Override PartName="/xl/workbook.xml" ContentType="' . $ct . 'sheet.main+xml"/>'
+                . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="' . $ct . 'worksheet+xml"/>'
+                . '<Override PartName="/xl/styles.xml" ContentType="' . $ct . 'styles+xml"/></Types>',
+            '_rels/.rels' => '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . '<Relationship Id="rId1" Type="' . $rel . '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+            'xl/workbook.xml' => '<workbook xmlns="' . $main . '" xmlns:r="' . $rel . '"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>',
+            'xl/_rels/workbook.xml.rels' => '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . '<Relationship Id="rId1" Type="' . $rel . '/worksheet" Target="worksheets/sheet1.xml"/>'
+                . '<Relationship Id="rId2" Type="' . $rel . '/styles" Target="styles.xml"/></Relationships>',
+            // 樣式 1 為文字格式，保留學號開頭的 0。
+            'xl/styles.xml' => '<styleSheet xmlns="' . $main . '"><fonts count="2"><font><sz val="12"/></font><font><b/><sz val="12"/></font></fonts>'
+                . '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+                . '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>'
+                . '<cellXfs count="3"><xf xfId="0"/><xf numFmtId="49" applyNumberFormat="1" xfId="0"/><xf fontId="1" applyFont="1" xfId="0"/></cellXfs></styleSheet>',
+            'xl/worksheets/sheet1.xml' => '<worksheet xmlns="' . $main . '"><cols><col min="1" max="' . $width
+                . '" width="14" style="1" customWidth="1"/></cols><sheetData>' . $xml . '</sheetData></worksheet>',
+        ];
+        $path = tempnam(sys_get_temp_dir(), 'rg');
+        try {
+            $zip = new \ZipArchive();
+            if ($path === false || $zip->open($path, \ZipArchive::OVERWRITE) !== true) { throw new \RuntimeException('Cannot create workbook'); }
+            foreach ($parts as $name => $body) { $zip->addFromString($name, $head . $body); }
+            if (!$zip->close()) { throw new \RuntimeException('Cannot write workbook'); }
+            return (string)file_get_contents($path);
+        } finally {
+            if ($path !== false) { @unlink($path); }
+        }
+    }
+
+    public static function download(string $name, array $rows): void
+    {
+        self::send($name . '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', self::build($rows));
+    }
+
+    public static function send(string $file, string $type, string $data): void
+    {
+        while (ob_get_level() > 0) { ob_end_clean(); }
+        header('Content-Type: ' . $type);
+        header("Content-Disposition: attachment; filename=\"grades." . pathinfo($file, PATHINFO_EXTENSION) . "\"; filename*=UTF-8''" . rawurlencode($file));
+        header('Content-Length: ' . strlen($data));
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+        echo $data;
+        exit;
+    }
+}
+
+/** 取出第一列但保留其餘列號，讓錯誤訊息對得上 Excel。 */
+function array_shift_preserve(array &$rows): array
+{
+    $key = array_key_first($rows);
+    $first = $rows[$key];
+    unset($rows[$key]);
+    return $first;
+}

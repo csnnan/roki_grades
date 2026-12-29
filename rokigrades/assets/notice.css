@@ -1,0 +1,53 @@
+/* 成績通知單的列印版面；每位學生一張 A4。 */
+*{box-sizing:border-box}
+body{margin:0;background:#e6eaed;color:#000;font-family:"Times New Roman","DFKai-SB","BiauKai","TW-Kai","Noto Serif TC",serif;line-height:1.35}
+.bar{position:sticky;top:0;z-index:1;background:#17384f;color:#fff;padding:.6rem 1rem;font:1.1rem/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+.bar button{min-height:44px;padding:.4rem 1.2rem;margin-right:.6rem;font:inherit;cursor:pointer}
+.bar .warn{margin:.35rem 0 0;color:#ffd47f}
+.sheet{background:#fff;margin:6mm auto;padding:8mm;overflow:hidden}
+.wide .sheet{width:293mm;font-size:12.5pt}
+.tall .sheet{width:204mm;font-size:12pt}
+h3{margin:0 0 2.5mm;text-align:center;font-weight:400;letter-spacing:.06em}
+.wide h3{font-size:18pt}
+.tall h3{font-size:15.5pt;letter-spacing:0}
+.who{display:flex;justify-content:space-between;margin:0 1mm 1.5mm}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border:1px solid #000;padding:.9mm .4mm;text-align:center;font-weight:400;overflow-wrap:anywhere}
+.main{border:3px double #000}
+.off{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.main .text{text-align:left;padding:1.5mm 2.5mm}
+.text p{margin:0}
+.wide .main th:first-child{width:24mm}
+.wide .main thead tr:first-child th{font-weight:700}
+.wide .main thead tr:first-child th:first-child{font-weight:400}
+.wide .main td,.wide .main .plain{height:8mm;font-size:11.5pt}
+.wide .main .big{font-size:13pt}
+.wide .main .text{height:auto;font-size:11pt}
+hr{border:0;border-top:2px dotted #000;margin:4mm 0}
+.reply{display:grid;grid-template-columns:24mm 1fr 24mm 1fr;border:1px solid #000;min-height:36mm}
+.reply>*{border-left:1px solid #000;padding:2mm}
+.reply>:first-child{border-left:0}
+.reply .label{display:flex;align-items:center;justify-content:center;text-align:center}
+.reply ol{margin:0;padding-left:9mm}
+.opinion{display:flex;flex-direction:column;justify-content:space-between}
+.opinion .sign{padding-left:45%}
+.tall .main th:first-child{width:22mm}
+.tall .main thead th:nth-last-child(3){width:20mm}
+.tall .main td{height:10.5mm}
+.tall .main .text{font-size:10.5pt}
+.tall .text ul{margin:0;padding-left:5mm}
+.split span{display:block;text-align:right;padding-right:1.5mm}
+.split span+span{text-align:left;padding:0 0 0 1.5mm}
+.main .split,.small .split{background:linear-gradient(to bottom left,transparent calc(50% - .6px),#000 calc(50% - .5px),#000 calc(50% + .5px),transparent calc(50% + .6px))}
+.pair{display:grid;grid-template-columns:46fr 54fr;gap:3mm;margin-top:4mm;font-size:9.5pt}
+.pair caption{text-align:left;font-size:10pt;white-space:nowrap}
+.pair p{margin:.8mm 0}
+.small{border:2px solid #000}
+.small th,.small td{padding:.5mm .2mm}
+.small th:first-child{width:15mm}
+.small td{font-size:9pt}
+.receipt{font-size:12pt}
+.receipt p{margin:3mm 8mm}
+.receipt .mid{text-align:center}
+.line{display:inline-block;width:70mm;border-bottom:1px solid #000}
+@media print{body{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar{display:none}.wide .sheet,.tall .sheet{width:auto;margin:0;padding:0;break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}}
