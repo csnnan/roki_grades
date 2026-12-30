@@ -21,6 +21,11 @@ try {
             if (!$term) { throw Failure::of('term_missing'); }
             Page::go($back, Page::l('import_done', Setup::roster((int)$term['id'], Sheet::upload('file'))));
             break;
+        case 'passport_import':
+            Page::check();
+            if (!$term) { throw Failure::of('term_missing'); }
+            Page::go($back, Page::l('passport_done', ...Setup::passport((int)$term['id'], Sheet::uploadAll('file'))));
+            break;
         case 'homeroom_update':
             Page::check();
             Classes::set_homeroom(Classes::required($class), Page::text('uname', 60));
@@ -67,5 +72,5 @@ try {
 }
 $classes = $term ? Classes::get_all((int)$term['id']) : [];
 if ($class) { $class = array_column($classes, null, 'id')[$class['id']]; }
-Page::manage('roster', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'classes' => $classes, 'class' => $class,
+Page::manage('roster', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'classes' => $classes, 'class' => $class, 'plan' => $plan,
     'students' => $class ? Classes::students((int)$class['id']) : []]);

@@ -137,14 +137,95 @@ final class Subjects
         foreach (array_chunk($log, 6) as $part) { Db::audit('rules', $term['id'] . '-' . $grade . ': ' . implode(', ', $part)); }
     }
 
-    /** @param array $form exam、written、diverse、exam_weight、city_weight、merge，皆以科目編號為鍵 */
+    /** 個別班級另訂的臺南市加權。 */
+    private static function special(int $termId, int $grade): array
+    {
+        return Db::rows('SELECT c.id,c.subject_id,c.city_weight,' . self::NAME . ',k.name AS class_name FROM {courses} c JOIN {subjects} s ON s.id=c.subject_id
+            JOIN {classes} k ON k.id=c.class_id' . self::JOIN . 'WHERE c.term_id=? AND k.grade=? AND c.city_weight IS NOT NULL ORDER BY k.name,c.id', $termId, $grade);
+    }
+
+    /** 出現最多次的倍數；次數相同時取較大者。 */
+    public static function common(array $weights): string
+    {
+        $count = array_count_values($weights);
+        uksort($count, static fn($a, $b) => [$count[$b], (float)$b] <=> [$count[$a], (float)$a]);
+        return (string)array_key_first($count);
+    }
+
+    /**
+     * 由配課表記錄臺南市加權：多數班級的倍數存為年級設定，不同的班級另存在課程。檔案沒有的班級維持原來的倍數。
+     * 由呼叫端鎖定學期列並確認該年級沒有段考鎖定。
+     * @param array $marks [科目編號 => [班級編號 => 倍數]]
+     * @return array 因與其他科目合併計算而沒有更動的科目名稱
+     */
+    public static function record(array $term, int $grade, array $marks): array
+    {
+        $rules = self::of_grade($term, $grade);
+        $merged = array_count_values(array_filter(array_column($rules, 'merge'), 'strlen'));
+        $skipped = $log = [];
+        foreach ($marks as $id => $given) {
+            $rule = $rules[$id];
+            // 合併計算的科目只有一個倍數，無法由單科的數字決定。
+            if ($rule['merge'] !== '' && $merged[$rule['merge']] > 1) { $skipped[] = $rule['name']; continue; }
+            $now = $own = $names = [];
+            foreach (Db::rows('SELECT c.id,c.class_id,c.city_weight,k.name FROM {courses} c JOIN {classes} k ON k.id=c.class_id WHERE c.term_id=? AND k.grade=? AND c.subject_id=? ORDER BY k.name',
+                (int)$term['id'], $grade, $id) as $row) {
+                $own[$row['id']] = $row['city_weight'] === null ? null : Calculator::text(Calculator::units((string)$row['city_weight']));
+                $now[$row['id']] = $given[$row['class_id']] ?? $own[$row['id']] ?? $rule['city_weight'];
+                $names[$row['id']] = $row['name'];
+            }
+            $main = self::common($now);
+            if ($main !== $rule['city_weight']) {
+                Db::exec('UPDATE {term_subjects} SET city_weight=? WHERE term_id=? AND grade=? AND subject_id=?', $main, (int)$term['id'], $grade, $id);
+                $log[] = $rule['name'] . ' / x' . $main;
+            }
+            foreach ($now as $course => $weight) {
+                $weight = $weight === $main ? null : $weight;
+                if ($weight === $own[$course]) { continue; }
+                Db::exec('UPDATE {courses} SET city_weight=? WHERE id=?', $weight, $course);
+                $log[] = $names[$course] . ' ' . $rule['name'] . ' / x' . ($weight ?? $main);
+            }
+        }
+        foreach (array_chunk($log, 6) as $part) { Db::audit('rules', $term['id'] . '-' . $grade . ': ' . implode(', ', $part)); }
+        return $skipped;
+    }
+
+    /** 儲存個別班級的臺南市加權：空白或與年級相同即取消。$cities 為 [科目編號 => 年級倍數]，$merges 為 [科目編號 => 合併名稱]。 */
+    private static function saveSpecial(int $termId, int $grade, array $form, array $cities, array $merges): array
+    {
+        $merged = array_count_values(array_filter($merges, 'strlen'));
+        $want = [];
+        foreach (self::special($termId, $grade) as $row) {
+            $want[(int)$row['id']] = $row + ['text' => trim(self::label($form, 'special', (int)$row['id'], 5))];
+        }
+        $add = array_map(static fn($key) => is_string($form[$key] ?? null) ? trim($form[$key]) : '', ['add_class' => 'add_class', 'add_subject' => 'add_subject', 'add_weight' => 'add_weight']);
+        if (implode('', $add) !== '') {
+            if (in_array('', $add, true)) { throw Failure::of('special_blank'); }
+            $row = Db::row('SELECT c.id,c.subject_id,c.city_weight,' . self::NAME . ',k.name AS class_name FROM {courses} c JOIN {subjects} s ON s.id=c.subject_id
+                JOIN {classes} k ON k.id=c.class_id' . self::JOIN . 'WHERE c.term_id=? AND k.grade=? AND k.id=? AND c.subject_id=?', $termId, $grade, (int)$add['add_class'], (int)$add['add_subject']);
+            if (!$row) { throw Failure::of('special_none'); }
+            $want[(int)$row['id']] = $row + ['text' => $add['add_weight']];
+        }
+        $log = [];
+        foreach ($want as $id => $row) {
+            $sid = (int)$row['subject_id'];
+            $name = $row['class_name'] . ' ' . $row['subject'];
+            $weight = $row['text'] === '' ? null : self::weight(['special' => [$id => $row['text']]], 'special', $id, $name);
+            if ($weight === $cities[$sid]) { $weight = null; }
+            if ($weight !== null && $merges[$sid] !== '' && $merged[$merges[$sid]] > 1) { throw Failure::of('special_merge', $name); }
+            if (Db::exec('UPDATE {courses} SET city_weight=? WHERE id=?', $weight, $id)) { $log[] = $name . ' / x' . ($weight ?? $cities[$sid]); }
+        }
+        return $log;
+    }
+
+    /** @param array $form exam、written、diverse、exam_weight、city_weight、merge，皆以科目編號為鍵；special 以課程編號為鍵；add_class、add_subject、add_weight */
     public static function save(int $termId, int $grade, array $form): void
     {
         Db::transaction(static function () use ($termId, $grade, $form) {
             $term = Terms::hold($termId);
             // 考科、比例與倍數會改變已鎖定段考的成績。
             if (Periods::locked($term, $grade)) { throw Failure::of('rule_locked'); }
-            $groups = $log = [];
+            $groups = $log = $cities = $merges = [];
             foreach (self::of_grade($term, $grade) as $id => $subject) {
                 $name = $subject['name'];
                 $ratio = [trim(self::label($form, 'written', $id, 5)), trim(self::label($form, 'diverse', $id, 5))];
@@ -152,6 +233,7 @@ final class Subjects
                 $exam = isset($form['exam'][$id]) ? 1 : 0;
                 $weights = [self::weight($form, 'exam_weight', $id, $name), self::weight($form, 'city_weight', $id, $name)];
                 $merge = self::label($form, 'merge', $id, 20);
+                [$cities[$id], $merges[$id]] = [$weights[1], $merge];
                 if ($merge !== '') {
                     // 合併後是一科，倍數必須相同；段考倍數只看考科。
                     foreach (['city' => $weights[1]] + ($exam ? ['exam' => $weights[0]] : []) as $kind => $weight) {
@@ -164,6 +246,7 @@ final class Subjects
                     [$termId, $grade, $id, $name === $subject['base'] ? '' : $name, $exam, (int)$ratio[0], $weights[0], $weights[1], $merge]);
                 $log[] = $name . ($exam ? ' ' . implode(':', $ratio) . ' x' . $weights[0] : '') . ' / x' . $weights[1] . ($merge === '' ? '' : ' (' . $merge . ')');
             }
+            $log = array_merge($log, self::saveSpecial($termId, $grade, $form, $cities, $merges));
             foreach (array_chunk($log, 6) as $part) { Db::audit('rules', $termId . '-' . $grade . ': ' . implode(', ', $part)); }
         });
     }
@@ -208,6 +291,8 @@ final class Subjects
         if ($grade < $from || $grade > $to) { $grade = $from; }
         $family = self::family($term);
         return ['grade' => $grade, 'grades' => range($from, $to), 'subjects' => array_values(self::of_grade($term, $grade)), 'locked' => (bool)Periods::locked($term, $grade),
+            'special' => array_map(static fn($row) => ['weight' => Calculator::text(Calculator::units((string)$row['city_weight']))] + $row, self::special((int)$term['id'], $grade)),
+            'classes' => Db::rows('SELECT id,name FROM {classes} WHERE term_id=? AND grade=? ORDER BY name', (int)$term['id'], $grade),
             'homeroom' => array_map(static fn($k) => ['key' => $k, 'name' => Page::l('rank_homeroom_' . $k), 'chosen' => $term['rank_homeroom'] === $k], self::HOMEROOM),
             'family' => array_map(static fn($k) => ['key' => $k, 'name' => Page::l('rank_family_' . $k), 'chosen' => in_array($k, $family, true)], self::FAMILY)];
     }

@@ -1,7 +1,7 @@
 <?php
 if (!defined('XOOPS_ROOT_PATH')) { exit; }
 $modversion = [
-    'name' => _MI_ROKIGRADES_NAME, 'version' => '1.9.1', 'description' => _MI_ROKIGRADES_DESC,
+    'name' => _MI_ROKIGRADES_NAME, 'version' => '1.10.1', 'description' => _MI_ROKIGRADES_DESC,
     'author' => 'Roki', 'credits' => 'Roki', 'license' => 'GPL-2.0-or-later', 'official' => 0,
     'dirname' => 'roki_grades', 'image' => 'assets/module.svg', 'hasMain' => 1, 'hasAdmin' => 1, 'system_menu' => 1,
     'adminindex' => 'admin/index.php', 'adminmenu' => 'admin/menu.php',
@@ -19,7 +19,7 @@ foreach (['roki_grades_index', 'roki_grades_print', 'roki_grades_sheets', 'roki_
     'op_roki_grades_home', 'op_roki_grades_course', 'op_roki_grades_homeroom', 'op_roki_grades_card', 'op_roki_grades_claim',
     'op_roki_grades_parent_login', 'op_roki_grades_parent_home', 'op_roki_grades_parent_register', 'op_roki_grades_parent_claim', 'op_roki_grades_parent_password',
     'op_roki_grades_manage_terms', 'op_roki_grades_manage_roster', 'op_roki_grades_manage_courses', 'op_roki_grades_manage_subjects', 'op_roki_grades_manage_makeup', 'op_roki_grades_manage_notices', 'op_roki_grades_manage_bindings', 'op_roki_grades_manage_permissions', 'op_roki_grades_manage_audit', 'op_roki_grades_manage_simulate', 'op_roki_grades_admin_settings',
-    'sub_roki_grades_term', 'sub_roki_grades_filter', 'sub_roki_grades_card', 'sub_roki_grades_sheet', 'sub_roki_grades_simulating'] as $name) {
+    'sub_roki_grades_term', 'sub_roki_grades_manage_timetable', 'sub_roki_grades_filter', 'sub_roki_grades_card', 'sub_roki_grades_sheet', 'sub_roki_grades_simulating'] as $name) {
     $modversion['templates'][] = ['file' => $name . '.tpl', 'description' => $name];
 }
 $modversion['sub'] = [['name' => _MI_ROKIGRADES_CLAIM, 'url' => 'claim.php']];

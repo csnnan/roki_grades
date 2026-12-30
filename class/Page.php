@@ -113,6 +113,17 @@ final class Page
         return (int)$row[0];
     }
 
+    /** 姓名完全相同的有效帳號。@return array 每列為 uid、uname、name */
+    public static function people(array $names): array
+    {
+        global $xoopsDB;
+        if (!$names) { return []; }
+        $result = $xoopsDB->query('SELECT uid,uname,name FROM ' . $xoopsDB->prefix('users') . ' WHERE level>0 AND name IN (' . implode(',', array_map([$xoopsDB, 'quote'], $names)) . ') ORDER BY uid');
+        $rows = [];
+        while ($xoopsDB->isResultSet($result) && ($row = $xoopsDB->fetchArray($result))) { $rows[] = $row; }
+        return $rows;
+    }
+
     /** 帳號名稱符合 LIKE 樣式的 uid；沒有就是空陣列。 */
     public static function accounts(string $like): array
     {
@@ -123,13 +134,13 @@ final class Page
         return $uids;
     }
 
-    /** @return array<int,string> uid => 帳號 */
-    public static function names(array $uids): array
+    /** @param string $field uname 帳號或 name 姓名 @return array<int,string> uid => 帳號 */
+    public static function names(array $uids, string $field = 'uname'): array
     {
         global $xoopsDB;
         $uids = array_filter(array_unique(array_map('intval', $uids)));
         if (!$uids) { return []; }
-        $result = $xoopsDB->query('SELECT uid,uname FROM ' . $xoopsDB->prefix('users') . ' WHERE uid IN (' . implode(',', $uids) . ')');
+        $result = $xoopsDB->query('SELECT uid,' . ($field === 'name' ? 'name' : 'uname') . ' FROM ' . $xoopsDB->prefix('users') . ' WHERE uid IN (' . implode(',', $uids) . ')');
         $names = [];
         while ($xoopsDB->isResultSet($result) && ($row = $xoopsDB->fetchRow($result))) { $names[(int)$row[0]] = $row[1]; }
         return $names;

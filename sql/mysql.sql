@@ -53,6 +53,7 @@ CREATE TABLE roki_grades_classes (
  grade tinyint unsigned NOT NULL,
  name varchar(40) NOT NULL,
  homeroom_uid int unsigned NOT NULL DEFAULT 0,
+ homeroom_name varchar(60) NOT NULL DEFAULT '',
  PRIMARY KEY (id),
  UNIQUE KEY term_name (term_id,name),
  KEY homeroom (homeroom_uid)
@@ -64,7 +65,9 @@ CREATE TABLE roki_grades_students (
  name varchar(60) NOT NULL,
  uid int unsigned NULL DEFAULT NULL,
  auto_bind tinyint unsigned NOT NULL DEFAULT 1,
+ openid varchar(20) NULL DEFAULT NULL,
  PRIMARY KEY (id),
+ UNIQUE KEY openid (openid),
  UNIQUE KEY student_no (student_no),
  UNIQUE KEY uid (uid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
@@ -112,6 +115,8 @@ CREATE TABLE roki_grades_courses (
  domain varchar(40) NOT NULL,
  periods decimal(4,2) NOT NULL,
  teacher_uid int unsigned NOT NULL DEFAULT 0,
+ teacher_name varchar(60) NOT NULL DEFAULT '',
+ city_weight decimal(4,2) NULL,
  PRIMARY KEY (id),
  UNIQUE KEY class_subject (class_id,subject_id),
  KEY teacher (teacher_uid,term_id)

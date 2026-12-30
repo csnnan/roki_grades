@@ -281,6 +281,8 @@ final class Gradebook
         $domains = [];
         foreach ($courses as &$course) { $course['subject'] = $rules[$course['subject_id']]['name']; }
         unset($course);
+        // 個別班級另訂的臺南市加權（例如體育班）優先於年級的倍數。
+        foreach ($courses as $course) { if (($course['city_weight'] ?? null) !== null) { $rules[$course['subject_id']]['city_weight'] = (string)$course['city_weight']; } }
         foreach ($courses as $course) { $domains[$course['domain']][] = $course; }
         foreach ($students as &$student) {
             $mine = $cells[$student['id']] ?? [];

@@ -18,7 +18,8 @@ try {
             Page::check();
             Subjects::save($id, $grade, ['exam' => Request::getArray('exam', [], 'POST'),
                 'written' => Request::getArray('written', [], 'POST'), 'diverse' => Request::getArray('diverse', [], 'POST'), 'merge' => Request::getArray('merge', [], 'POST'),
-                'exam_weight' => Request::getArray('exam_weight', [], 'POST'), 'city_weight' => Request::getArray('city_weight', [], 'POST')]);
+                'exam_weight' => Request::getArray('exam_weight', [], 'POST'), 'city_weight' => Request::getArray('city_weight', [], 'POST'),
+                'special' => Request::getArray('special', [], 'POST'), 'add_class' => Page::text('add_class', 10), 'add_subject' => Page::text('add_subject', 10), 'add_weight' => Page::text('add_weight', 5)]);
             Page::go($back, Page::l('saved'));
             break;
         case 'display_update':

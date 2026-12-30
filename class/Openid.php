@@ -82,17 +82,21 @@ final class Openid
         return $clean($a) !== '' && $clean($a) === $clean($b);
     }
 
-    /** 學校已相符。年級、班級、姓名在目前學期恰好對到一位未綁定學生才綁定，否則列入待處理。 */
+    /** 學校已相符。先依匯入時登記的 OpenID 帳號找學生；沒有登記時，年級、班級、姓名在目前學期恰好對到一位才算。學生未綁定才綁定，否則列入待處理。 */
     private static function bind(int $uid, array $person): void
     {
         Db::transaction(static function () use ($uid, $person) {
             if (Db::row('SELECT id FROM {students} WHERE uid=?', $uid)) { return; }
             $term = Terms::pick(0);
-            $rows = $term ? Db::rows('SELECT s.id,s.name,s.uid,s.auto_bind,k.name AS class_name FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
-                JOIN {classes} k ON k.id=e.class_id WHERE e.term_id=? AND e.active=1 AND k.grade=?', (int)$term['id'], $person['grade']) : [];
-            $rows = array_values(array_filter($rows, static fn($row) => self::class_no($row['class_name'], $person['grade']) === $person['class_no']
-                && self::same_name($row['name'], $person['name'])));
+            $rows = $term ? Db::rows('SELECT s.id,s.name,s.uid,s.auto_bind,s.openid FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
+                WHERE e.term_id=? AND e.active=1 AND s.openid=?', (int)$term['id'], $person['account']) : [];
+            $rows = $rows || !$term ? $rows : Db::rows('SELECT s.id,s.name,s.uid,s.auto_bind,s.openid,k.name AS class_name FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
+                JOIN {classes} k ON k.id=e.class_id WHERE e.term_id=? AND e.active=1 AND k.grade=?', (int)$term['id'], $person['grade']);
+            $rows = array_values(array_filter($rows, static fn($row) => $row['openid'] === $person['account'] || (self::class_no($row['class_name'], $person['grade']) === $person['class_no']
+                && self::same_name($row['name'], $person['name']))));
             $reason = count($rows) === 1 ? '' : ($rows ? 'many' : 'unmatched');
+            // 名冊已登記這位學生的帳號時，同班同名的其他帳號不能綁定。
+            if ($reason === '' && ($rows[0]['openid'] ?? $person['account']) !== $person['account']) { $reason = 'other'; }
             if ($reason === '' && $rows[0]['uid'] !== null) { $reason = 'taken'; }
             if ($reason === '' && !(int)$rows[0]['auto_bind']) { $reason = 'manual'; }
             if ($reason === '') {

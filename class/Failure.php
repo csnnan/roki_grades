@@ -17,6 +17,7 @@ final class Failure extends \RuntimeException
         'notice_ratio' => 'daily', 'school_invalid' => 'school', 'level_used' => 'level',
         'file_missing' => 'file', 'file_large' => 'file', 'file_xls' => 'file', 'file_empty' => 'file', 'file_encoding' => 'file',
         'file_invalid' => 'file', 'file_rows' => 'file', 'column_duplicate' => 'file', 'column_missing' => 'file',
+        'timetable_format' => 'file', 'timetable_term' => 'file', 'timetable_terms' => 'file', 'timetable_classes' => 'file', 'passport_empty' => 'file', 'homeroom_empty' => 'file',
         'no_component_column' => 'file', 'exam_column' => 'file',
     ];
     /** @var array<string,string> 訊息 => 欄位名稱；入口檔只傳回訊息，由此查回欄位。 */

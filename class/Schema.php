@@ -8,6 +8,7 @@ final class Schema
     public const ADDED = ['pending', 'parents', 'parent_students', 'parent_sessions', 'parent_attempts', 'term_subjects', 'periods'];
     private const COLUMNS = [
         ['students', 'auto_bind', 'tinyint unsigned NOT NULL DEFAULT 1'],
+        ['students', 'openid', 'varchar(20) NULL DEFAULT NULL UNIQUE'],
         ['audit', 'parent_id', 'int unsigned NOT NULL DEFAULT 0'],
         ['terms', 'level', "varchar(10) NOT NULL DEFAULT 'junior'"],
         ['terms', 'rank_homeroom', "varchar(5) NOT NULL DEFAULT 'own'"],
@@ -15,6 +16,9 @@ final class Schema
         ['terms', 'rank_absent', 'tinyint unsigned NOT NULL DEFAULT 0'],
         ['terms', 'rank_makeup', 'tinyint unsigned NOT NULL DEFAULT 0'],
         ['terms', 'notice', 'text NULL'],
+        ['classes', 'homeroom_name', "varchar(60) NOT NULL DEFAULT ''"],
+        ['courses', 'teacher_name', "varchar(60) NOT NULL DEFAULT ''"],
+        ['courses', 'city_weight', 'decimal(4,2) NULL'],
         ['scores', 'part', 'tinyint unsigned NOT NULL DEFAULT 0'],
     ];
 

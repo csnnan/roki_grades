@@ -19,11 +19,20 @@ final class Classes
 
     public static function get_all(int $termId): array
     {
-        $classes = Db::rows('SELECT k.id,k.term_id,k.grade,k.name,k.homeroom_uid,COUNT(e.id) AS total FROM {classes} k
+        $classes = Db::rows('SELECT k.id,k.term_id,k.grade,k.name,k.homeroom_uid,k.homeroom_name,COUNT(e.id) AS total FROM {classes} k
             LEFT JOIN {enrollments} e ON e.class_id=k.id AND e.active=1 WHERE k.term_id=?
-            GROUP BY k.id,k.term_id,k.grade,k.name,k.homeroom_uid ORDER BY k.grade,k.name', $termId);
+            GROUP BY k.id,k.term_id,k.grade,k.name,k.homeroom_uid,k.homeroom_name ORDER BY k.grade,k.name', $termId);
         $names = Page::names(array_column($classes, 'homeroom_uid'));
         foreach ($classes as &$class) { $class['homeroom'] = $names[(int)$class['homeroom_uid']] ?? ''; }
+        return $classes;
+    }
+
+    /** 各班目前的導師；person 為姓名，沒有匯入過姓名時取帳號的姓名。 */
+    public static function homerooms(int $termId): array
+    {
+        $classes = self::get_all($termId);
+        $people = Page::names(array_column($classes, 'homeroom_uid'), 'name');
+        foreach ($classes as &$class) { $class['person'] = $class['homeroom_name'] !== '' ? $class['homeroom_name'] : trim($people[(int)$class['homeroom_uid']] ?? ''); }
         return $classes;
     }
 
@@ -43,7 +52,7 @@ final class Classes
     /** 班上學生與其學生、家長帳號。 */
     public static function students(int $classId): array
     {
-        $students = Db::rows('SELECT s.id,s.student_no,s.name,s.uid,e.seat_no,e.active FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
+        $students = Db::rows('SELECT s.id,s.student_no,s.name,s.uid,s.openid,e.seat_no,e.active FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
             WHERE e.class_id=? ORDER BY e.seat_no,s.student_no', $classId);
         $guardians = Db::rows('SELECT id,uid,student_id,relation FROM {guardians} WHERE student_id IN ? ORDER BY id', array_map('intval', array_column($students, 'id')));
         $parents = Parents::of_students(array_map('intval', array_column($students, 'id')));
@@ -63,7 +72,9 @@ final class Classes
 
     public static function set_homeroom(array $class, string $uname): void
     {
-        Db::exec('UPDATE {classes} SET homeroom_uid=? WHERE id=?', Page::account($uname), (int)$class['id']);
+        $uid = Page::account($uname);
+        // 換了帳號就清掉課表匯入的導師姓名，以免名稱與帳號不是同一人。
+        Db::exec("UPDATE {classes} SET homeroom_name=IF(homeroom_uid=?,homeroom_name,''),homeroom_uid=? WHERE id=?", $uid, $uid, (int)$class['id']);
         Db::audit('homeroom', $class['name'] . ' ' . ($uname === '' ? '-' : $uname));
     }
 

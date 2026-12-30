@@ -503,6 +503,13 @@ body:has(.rg) #xoops_theme_center_zone{flex:0 0 100%!important;max-width:100%!im
 @media (max-width:480px){.rg-admin .rg-seq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rg-admin .rg-seq li,.rg-admin .rg-admin-details summary::after{transition:none}.rg-admin .rg-seq li:hover{transform:none}}
 
+/* 匯入步驟與說明圖 */
+.rg .rg-howto{padding-left:1.6rem;max-width:62rem}
+.rg .rg-howto>li{margin:.5rem 0}
+.rg .rg-howto figure{margin:.6rem 0 1rem}
+.rg .rg-howto img{display:block;max-width:100%;height:auto;border:1px solid #b9c4cc}
+.rg .rg-howto figcaption{font-size:1rem;margin-top:.25rem}
+
 /* 列印：放在最後才能蓋過上面的版面規則。表格不捲動、不截斷。 */
 @media print{
 .rg{background:none;border:0;border-radius:0;box-shadow:none;padding:0}

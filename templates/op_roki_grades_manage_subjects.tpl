@@ -16,6 +16,15 @@
 <td><input class="score" name="exam_weight[<{$s.id}>]" value="<{$s.exam_weight}>" inputmode="decimal" maxlength="5" aria-label="<{$s.name}> <{$smarty.const._MD_ROKIGRADES_EXAM_TOTAL}>"></td><td><input class="score" name="city_weight[<{$s.id}>]" value="<{$s.city_weight}>" inputmode="decimal" maxlength="5" aria-label="<{$s.name}> <{$smarty.const._MD_ROKIGRADES_CITY_TOTAL}>"></td>
 <td><input class="name" name="merge[<{$s.id}>]" value="<{$s.merge}>" maxlength="20" aria-label="<{$s.name}> <{$smarty.const._AM_ROKIGRADES_MERGE}>"></td></tr><{/foreach}>
 </tbody></table></div>
+<h4><{$smarty.const._AM_ROKIGRADES_SPECIAL}></h4><p><{$smarty.const._AM_ROKIGRADES_SPECIAL_HELP}></p>
+<{if $rg.special}><div class="rg-scroll" tabindex="0" role="region" aria-label="<{$smarty.const._AM_ROKIGRADES_SPECIAL}>"><table class="table table-bordered">
+<caption style="caption-side: top;"><{$smarty.const._AM_ROKIGRADES_SPECIAL}></caption>
+<thead><tr><th scope="col"><{$smarty.const._MD_ROKIGRADES_CLASS}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_SUBJECT}></th><th scope="col" class="n"><{$smarty.const._MD_ROKIGRADES_CITY_TOTAL}> ×</th></tr></thead><tbody>
+<{foreach $rg.special as $x}><tr><td><{$x.class_name}></td><th scope="row"><{$x.subject}></th><td><input class="score" name="special[<{$x.id}>]" value="<{$x.weight}>" inputmode="decimal" maxlength="5" aria-label="<{$x.class_name}> <{$x.subject}> <{$smarty.const._MD_ROKIGRADES_CITY_TOTAL}>"></td></tr><{/foreach}>
+</tbody></table></div><{/if}>
+<{if !$rg.locked}><p><label for="rg-add-class"><{$smarty.const._AM_ROKIGRADES_SPECIAL_ADD}> <{$smarty.const._MD_ROKIGRADES_CLASS}></label> <select id="rg-add-class" class="form-select" name="add_class"><option value=""></option><{foreach $rg.classes as $k}><option value="<{$k.id}>"><{$k.name}></option><{/foreach}></select>
+<label for="rg-add-subject"><{$smarty.const._MD_ROKIGRADES_SUBJECT}></label> <select id="rg-add-subject" class="form-select" name="add_subject"><option value=""></option><{foreach $rg.subjects as $s}><option value="<{$s.id}>"><{$s.name}></option><{/foreach}></select>
+<label for="rg-add-weight"><{$smarty.const._MD_ROKIGRADES_CITY_TOTAL}> ×</label> <input id="rg-add-weight" class="score" name="add_weight" inputmode="decimal" maxlength="5"></p><{/if}>
 <{if !$rg.locked}><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button><{/if}></fieldset></form><{/if}>
 <h3><{$smarty.const._AM_ROKIGRADES_DISPLAY}></h3>
 <form method="post" action="<{$act}>"><{$rg_token}><input type="hidden" name="op" value="display_update">

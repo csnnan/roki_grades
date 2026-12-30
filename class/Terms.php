@@ -60,8 +60,8 @@ final class Terms
         $notice = $term ? Notice::settings($term) : ['school' => '', 'due' => []];
         $done = [
             'terms' => $term !== null,
-            'roster' => $has('SELECT id FROM {enrollments} WHERE term_id=? AND active=1') && !$has('SELECT id FROM {classes} WHERE term_id=? AND homeroom_uid=0'),
-            'courses' => $has('SELECT id FROM {courses} WHERE term_id=?') && !$has('SELECT id FROM {courses} WHERE term_id=? AND teacher_uid=0'),
+            'roster' => $has('SELECT id FROM {enrollments} WHERE term_id=? AND active=1'),
+            'courses' => $has('SELECT id FROM {courses} WHERE term_id=?') && !$has('SELECT id FROM {courses} WHERE term_id=? AND teacher_uid=0') && !$has('SELECT id FROM {classes} WHERE term_id=? AND homeroom_uid=0'),
             'subjects' => null,
             'permissions' => null,
             'notices' => $notice['school'] !== '' && !array_diff(array_column(self::exams($id), 'id'), array_keys($notice['due'])),

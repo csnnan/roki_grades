@@ -8,28 +8,51 @@ final class Sheet
     private const MAX_XML = 41943040;
     private const MAX_ROWS = 5000;
     private const MAX_COLUMNS = 60;
+    private const MAX_SHEETS = 20;
 
     /** @return array<int,array<int,string>> 以實際列號為鍵 */
     // 名冊與成績含個資，只在記憶體解析後即丟棄；TadUpFiles 會把原檔留在 uploads，因此不採用（見 docs/spec.md）。
     public static function upload(string $field): array
+    {
+        return self::read(self::received($field));
+    }
+
+    /** 所有工作表：[名稱 => 列]；CSV 只有一張。 */
+    public static function uploadAll(string $field): array
+    {
+        return self::readAll(self::received($field));
+    }
+
+    private static function received(string $field): string
     {
         $file = $_FILES[$field] ?? null;
         if (!is_array($file) || !is_string($file['tmp_name'] ?? null) || $file['error'] !== UPLOAD_ERR_OK
             || !is_uploaded_file($file['tmp_name'])) {
             throw Failure::of('file_missing');
         }
-        return self::read($file['tmp_name']);
+        return $file['tmp_name'];
     }
 
     public static function read(string $path): array
     {
+        $sheets = self::load($path, 1);
+        $rows = reset($sheets);
+        if (count($rows) < 2) { throw Failure::of('file_empty'); }
+        return $rows;
+    }
+
+    public static function readAll(string $path): array
+    {
+        return self::load($path, self::MAX_SHEETS);
+    }
+
+    private static function load(string $path, int $limit): array
+    {
         if (filesize($path) > self::MAX_FILE) { throw Failure::of('file_large'); }
         $head = (string)file_get_contents($path, false, null, 0, 4);
         if ($head === "\xD0\xCF\x11\xE0") { throw Failure::of('file_xls'); }
-        $rows = $head === "PK\x03\x04" ? self::xlsx($path) : self::csv((string)file_get_contents($path));
-        $rows = array_filter($rows, static fn($row) => implode('', $row) !== '');
-        if (count($rows) < 2) { throw Failure::of('file_empty'); }
-        return $rows;
+        $sheets = $head === "PK\x03\x04" ? self::xlsx($path, $limit) : [self::csv((string)file_get_contents($path))];
+        return array_map(static fn($rows) => array_filter($rows, static fn($row) => implode('', $row) !== ''), $sheets);
     }
 
     private static function csv(string $data): array
@@ -88,42 +111,49 @@ final class Sheet
         return $text;
     }
 
-    private static function xlsx(string $path): array
+    /** @return array [工作表名稱 => 列]，依檔案順序，最多 $limit 張 */
+    private static function xlsx(string $path, int $limit): array
     {
         $zip = new \ZipArchive();
         if ($zip->open($path) !== true) { throw Failure::of('file_invalid'); }
         try {
             $workbook = self::xml($zip, 'xl/workbook.xml');
-            $first = $workbook->sheets->sheet[0] ?? null;
-            if ($first === null) { throw Failure::of('file_invalid'); }
-            $id = (string)$first->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
-            $target = '';
-            foreach (self::xml($zip, 'xl/_rels/workbook.xml.rels')->Relationship as $relation) {
-                if ((string)$relation['Id'] === $id) { $target = (string)$relation['Target']; }
-            }
+            if (!isset($workbook->sheets->sheet[0])) { throw Failure::of('file_invalid'); }
+            $targets = [];
+            foreach (self::xml($zip, 'xl/_rels/workbook.xml.rels')->Relationship as $relation) { $targets[(string)$relation['Id']] = (string)$relation['Target']; }
             $shared = [];
             $strings = self::xml($zip, 'xl/sharedStrings.xml', false);
             if ($strings) { foreach ($strings->si as $item) { $shared[] = self::richText($item); } }
-            $sheet = self::xml($zip, $target !== '' && $target[0] === '/' ? substr($target, 1) : 'xl/' . $target);
-            $rows = [];
-            $number = 0;
-            foreach ($sheet->sheetData->row as $row) {
-                $number = isset($row['r']) ? (int)$row['r'] : $number + 1;
-                $values = [];
-                $column = -1;
-                foreach ($row->c as $cell) {
-                    $column = preg_match('/^([A-Z]{1,3})\d+$/D', (string)$cell['r'], $m) ? self::columnIndex($m[1]) : $column + 1;
-                    if ($column >= self::MAX_COLUMNS) { continue; }
-                    $values[$column] = self::clean(self::cell($cell, $shared));
-                }
-                if (implode('', $values) === '') { continue; }
-                if (count($rows) >= self::MAX_ROWS) { throw Failure::of('file_rows', self::MAX_ROWS); }
-                $rows[$number] = array_replace(array_fill(0, max(array_keys($values)) + 1, ''), $values);
+            $sheets = [];
+            foreach ($workbook->sheets->sheet as $item) {
+                if (count($sheets) >= $limit) { break; }
+                $target = $targets[(string)$item->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id']] ?? '';
+                $sheets[(string)$item['name']] = self::sheetRows(self::xml($zip, $target !== '' && $target[0] === '/' ? substr($target, 1) : 'xl/' . $target), $shared);
             }
-            return $rows;
+            return $sheets;
         } finally {
             $zip->close();
         }
+    }
+
+    private static function sheetRows(\SimpleXMLElement $sheet, array $shared): array
+    {
+        $rows = [];
+        $number = 0;
+        foreach ($sheet->sheetData->row as $row) {
+            $number = isset($row['r']) ? (int)$row['r'] : $number + 1;
+            $values = [];
+            $column = -1;
+            foreach ($row->c as $cell) {
+                $column = preg_match('/^([A-Z]{1,3})\d+$/D', (string)$cell['r'], $m) ? self::columnIndex($m[1]) : $column + 1;
+                if ($column >= self::MAX_COLUMNS) { continue; }
+                $values[$column] = self::clean(self::cell($cell, $shared));
+            }
+            if (implode('', $values) === '') { continue; }
+            if (count($rows) >= self::MAX_ROWS) { throw Failure::of('file_rows', self::MAX_ROWS); }
+            $rows[$number] = array_replace(array_fill(0, max(array_keys($values)) + 1, ''), $values);
+        }
+        return $rows;
     }
 
     private static function cell(\SimpleXMLElement $cell, array $shared): string
