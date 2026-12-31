@@ -124,6 +124,22 @@ final class Page
         return $rows;
     }
 
+    /** 有效帳號中，確實由 tad_login 以外部帳號登入過的；自行註冊的同名帳號不算。@return array<string,string> 小寫帳號 => 帳號 */
+    public static function verified(array $unames): array
+    {
+        global $xoopsDB;
+        if (!$unames || !is_object(xoops_getHandler('module')->getByDirname('tad_login'))) { return []; }
+        $list = ' WHERE uname IN (' . implode(',', array_map([$xoopsDB, 'quote'], $unames)) . ')';
+        // 分兩次查詢，避免兩個資料表的定序不同而無法合併。
+        $found = [];
+        foreach (['users' => ' AND level>0', 'tad_login_random_pass' => " AND random_pass<>''"] as $table => $more) {
+            $result = $xoopsDB->query('SELECT uname FROM ' . $xoopsDB->prefix($table) . $list . $more);
+            $found[$table] = [];
+            while ($xoopsDB->isResultSet($result) && ($row = $xoopsDB->fetchRow($result))) { $found[$table][strtolower($row[0])] = $row[0]; }
+        }
+        return array_intersect_key($found['users'], $found['tad_login_random_pass']);
+    }
+
     /** 帳號名稱符合 LIKE 樣式的 uid；沒有就是空陣列。 */
     public static function accounts(string $like): array
     {
@@ -151,6 +167,13 @@ final class Page
         // 訊息會暫存於 utf8 的核心工作階段；罕用字改用字元實體，否則整筆寫入失敗。
         redirect_header(self::url($path), 2, mb_encode_numericentity(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'), [0x10000, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8'));
         exit;
+    }
+
+    /** 匯入結果：有需要核對的項目時留在本頁列出來，否則轉回清單。@param array $done text、notes */
+    public static function report(string $path, array $done): array
+    {
+        if (!$done['notes']) { self::go($path, $done['text']); }
+        return $done;
     }
 
     private static function escape($value)
@@ -270,7 +293,7 @@ final class Page
     {
         $can = Rights::mine();
         $menu = Rights::menu($can, $template === 'bindings' ? 'bind' : $template);
-        self::show('manage_' . $template, ['can' => $can, 'menu' => $menu, 'guide' => Terms::guide($template, $data['term'] ?? null, $menu)] + $data);
+        self::show('manage_' . $template, ['can' => $can, 'owner' => Access::owns(Access::user()), 'menu' => $menu, 'guide' => Terms::guide($template, $data['term'] ?? null, $menu)] + $data);
     }
 
     /** 站台後台頁面；入口須先載入 cp_header.php。 */

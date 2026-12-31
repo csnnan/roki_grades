@@ -15,7 +15,7 @@
 <label for="rg-up-scope"><{$smarty.const._AM_ROKIGRADES_NOTICE_EXAM_PICK}><select id="rg-up-scope" class="form-select" name="scope"><{foreach $rg.exams as $e}><option value="<{$e.id}>"><{$e.name}></option><{/foreach}></select></label>
 <span class="rg-check"><input id="rg-up-blank" type="checkbox" name="blank" value="1"><label for="rg-up-blank"><{$smarty.const._AM_ROKIGRADES_UPLOAD_BLANK}></label></span>
 <button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_UPLOAD_GET}></button></form>
-<{if $rg.gaps}><div class="rg-note"><{foreach $rg.gaps as $n}><p><{$n}></p><{/foreach}><p><{$smarty.const._AM_ROKIGRADES_UPLOAD_WHERE}><{if $rg.can.permissions}> <a href="<{$rg_base}>admin/index.php?term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_BACKEND}></a><{/if}></p></div><{/if}><{/if}>
+<{if $rg.gaps}><div class="rg-note"><{foreach $rg.gaps as $n}><p><{$n}></p><{/foreach}><p><{$smarty.const._AM_ROKIGRADES_UPLOAD_WHERE}><{if $rg.owner}> <a href="<{$rg_base}>admin/index.php?term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_BACKEND}></a><{/if}></p></div><{/if}><{/if}>
 <h3><{$smarty.const._AM_ROKIGRADES_NOTICE_SETTINGS}></h3>
 <p><{$smarty.const._AM_ROKIGRADES_NOTICE_SETTINGS_HELP}></p>
 <form method="post" action="<{$rg_base}>notices.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="notice_update">

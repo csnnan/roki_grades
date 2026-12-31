@@ -141,11 +141,12 @@ final class Timetable
                     $ids = array_map(static function ($name) use (&$found) { return self::index($found['teachers'], trim($name)); }, $names);
                     if ($change) { $found['changes'][] = [$room, $subject, $ids[0]]; continue; }
                     if (isset($seen[$room][$subject])) {
+                        if ($seen[$room][$subject] === [$ids, $periods]) { continue; }
                         // 期中更換表會重列原教師；其他重複代表檔案有誤。
                         if ($adjusts) { continue; }
                         throw new Failure(Page::l('row_error', $line, Page::l('course_duplicate', $room, $found['subjects'][$subject])));
                     }
-                    $seen[$room][$subject] = true;
+                    $seen[$room][$subject] = [$ids, $periods];
                     $found['rows'][] = [$room, $subject, array_map(static fn($id) => [$id, Calculator::text(Calculator::units($periods))], array_values(array_unique($ids)))];
                 }
             }
@@ -179,21 +180,41 @@ final class Timetable
             $uname = $r['uname'] ?? '';
             if ($name === '' && $uname === '') { continue; }
             if ($r['class'] === '') { throw new Failure(Page::l('row_error', $line, Page::l('field_required', $titles['class']))); }
+            if (($seen[$r['class']] ?? null) === [$name, $uname]) { continue; }
             if (isset($seen[$r['class']])) { throw new Failure(Page::l('row_error', $line, Page::l('homeroom_duplicate', $r['class']))); }
             if (max(mb_strlen($name, 'UTF-8'), mb_strlen($uname, 'UTF-8')) > 60) { throw new Failure(Page::l('row_error', $line, Page::l('field_long', Page::l('teacher'), 60))); }
-            $seen[$r['class']] = true;
+            $seen[$r['class']] = [$name, $uname];
             // 範本帶有原導師的姓名與帳號；只改了其中一格時，另一格是舊的，不可採用。
-            $was = $now[$r['class']] ?? ['person' => '', 'homeroom' => ''];
+            $was = ($now[$r['class']] ?? []) + ['person' => '', 'homeroom' => '', 'homeroom_key' => ''];
+            $held = $was['homeroom_key'];
+            $same = $name === $was['person'] || ($held !== '' && Mask::key($name) === $held);
             if ($name !== '' && $uname !== '' && $was['person'] !== '' && $was['homeroom'] !== '') {
-                if ($uname === $was['homeroom'] && $name !== $was['person']) { $uname = ''; } elseif ($uname !== $was['homeroom'] && $name === $was['person']) { $name = ''; }
+                if ($uname === $was['homeroom'] && !$same) { $uname = ''; } elseif ($uname !== $was['homeroom'] && $same) { $name = ''; }
             }
-            $who = $keys[$name . "\n" . $uname] ??= count($found['teachers']);
+            // 範本帶出的是遮蔽後的姓名；沒有改動時沿用原本的比對碼。
+            $key = $name !== '' && $name === $was['person'] ? $held : '';
+            $who = $keys[$name . "\n" . $uname . "\n" . $key] ??= count($found['teachers']);
+            if ($key !== '') { $found['keys'][$who] = $key; }
             $found['teachers'][$who] = $name !== '' ? $name : $uname;
             $found['unames'][$who] = $uname;
             $found['rows'][] = [$r['class'], 0, [[$who, '1']]];
         }
         if (!$found['rows']) { throw Failure::of('homeroom_empty'); }
         return $found;
+    }
+
+    /** 教師的比對碼。 */
+    private static function key(array $found, int $who): string
+    {
+        return $found['keys'][$who] ?? Mask::key($found['teachers'][$who]);
+    }
+
+    /** 要寫入資料庫的 [教師姓名, 比對碼]；範本只填帳號時沒有姓名可記。 */
+    private static function person(array $found, int $who): array
+    {
+        $name = $found['teachers'][$who] ?? '';
+        if ($name === ($found['unames'][$who] ?? null)) { return ['', '']; }
+        return isset($found['keys'][$who]) ? [$name, $found['keys'][$who]] : Mask::store('teachers', $name);
     }
 
     /** 班級 => 導師序號，取自自治課。 */
@@ -243,12 +264,12 @@ final class Timetable
         return [$map, $missing, array_diff(array_column($exact, 'name'), array_column($map, 'name'))];
     }
 
-    /** 之前匯入時管理者確認過的教師帳號；同一姓名對到不同帳號者不採用。 */
+    /** 之前匯入時管理者確認過的教師帳號（比對碼 => 帳號）；同一姓名對到不同帳號者不採用。 */
     private static function remembered(): array
     {
         $uids = [];
-        foreach (Db::rows("SELECT teacher_name AS name,teacher_uid AS uid FROM {courses} WHERE teacher_uid>0 AND teacher_name<>''
-            UNION SELECT homeroom_name,homeroom_uid FROM {classes} WHERE homeroom_uid>0 AND homeroom_name<>''") as $row) { $uids[$row['name']][(int)$row['uid']] = (int)$row['uid']; }
+        foreach (Db::rows("SELECT teacher_name AS name,teacher_key AS name_key,teacher_uid AS uid FROM {courses} WHERE teacher_uid>0 AND teacher_name<>''
+            UNION SELECT homeroom_name,homeroom_key,homeroom_uid FROM {classes} WHERE homeroom_uid>0 AND homeroom_name<>''") as $row) { $uids[Mask::of($row['name'], $row['name_key'])][(int)$row['uid']] = (int)$row['uid']; }
         $uids = array_map('current', array_filter($uids, static fn($list) => count($list) === 1));
         $names = Page::names($uids);
         return array_filter(array_map(static fn($uid) => $names[$uid] ?? '', $uids));
@@ -287,7 +308,7 @@ final class Timetable
         foreach (self::homerooms($found) as $room => $who) {
             if (!isset($map[$room])) { continue; }
             $jobs[$who]['rooms'][] = $map[$room]['name'];
-            if ((int)$map[$room]['homeroom_uid'] && $map[$room]['homeroom_name'] !== $found['teachers'][$who] && $map[$room]['homeroom'] !== ($found['unames'][$who] ?? '')) { $moved[] = $map[$room]['name']; }
+            if ((int)$map[$room]['homeroom_uid'] && Mask::of($map[$room]['homeroom_name'], $map[$room]['homeroom_key']) !== self::key($found, $who) && $map[$room]['homeroom'] !== ($found['unames'][$who] ?? '')) { $moved[] = $map[$room]['name']; }
         }
         $have = array_merge(...array_column($jobs, 'rooms'));
         $plan['none'] = implode('、', array_diff(array_column($map, 'name'), $have));
@@ -300,12 +321,21 @@ final class Timetable
         $plan['lost'] = count($lost);
         ksort($jobs);
         $known = self::remembered();
-        $hints = self::hints(array_map(static fn($who) => $found['teachers'][$who], array_keys($jobs)));
+        $names = array_map(static fn($who) => $found['teachers'][$who], array_keys($jobs));
+        $hints = self::hints($names);
+        $match = Teachers::match(array_map(static fn($who) => self::key($found, $who), array_keys($jobs)));
         foreach ($jobs as $who => $job) {
             if (!$homeroom && !$job['count']) { continue; }
             $name = $found['teachers'][$who];
-            $uname = ($found['unames'][$who] ?? '') ?: ($known[$name] ?? '');
-            $plan['teachers'][] = ['id' => $who, 'name' => $name, 'uname' => $uname, 'hints' => $uname !== '' ? [] : ($hints[$name] ?? []),
+            $key = self::key($found, $who);
+            $uname = ($found['unames'][$who] ?? '') ?: ($known[$key] ?? '');
+            // 教師認證系統中只有一位同名者才帶入；同名者各有帳號時只列為建議。
+            $own = $match[$key] ?? [];
+            if ($uname === '' && count($own) === 1) { $uname = $own[0]['uname']; }
+            $wait = $uname === '' ? implode('、', array_column(array_filter($own, static fn($x) => $x['uname'] === ''), 'account')) : '';
+            $offer = array_column($hints[$name] ?? [], null, 'uname');
+            foreach ($own as $x) { if ($x['uname'] !== '') { $offer[$x['uname']] ??= ['uname' => $x['uname'], 'groups' => '']; } }
+            $plan['teachers'][] = ['id' => $who, 'name' => $name, 'uname' => $uname, 'hints' => $uname !== '' ? [] : array_values($offer), 'wait' => $wait, 'alone' => count($own) === 1,
                 'rooms' => implode('、', $job['rooms'] ?? []), 'count' => $job['count'] ?? 0];
         }
         $plan['teachers'] ??= [];
@@ -316,7 +346,7 @@ final class Timetable
     private static function courses(array $term, array $found, array $map, array &$jobs, array &$lost): array
     {
         $known = self::known();
-        $now = $owned = $busy = [];
+        $now = $owned = [];
         foreach (Courses::get_all((int)$term['id']) as $course) {
             $owned[$course['subject']] ??= $course['domain'];
             $now[$course['class_id'] . "\n" . $course['subject']] = $course;
@@ -346,17 +376,14 @@ final class Timetable
         uasort($subjects, static fn($a, $b) => [$b['chosen'], $a['id']] <=> [$a['chosen'], $b['id']]);
         foreach ($found['rows'] as [$room, $id, $teachers]) {
             $course = isset($map[$room]) && $subjects[$id]['chosen'] ? $now[$map[$room]['id'] . "\n" . $subjects[$id]['name']] ?? null : null;
-            if ($course && (int)$course['teacher_uid'] && $teachers[0][0] >= 0 && $course['teacher_name'] !== $found['teachers'][$teachers[0][0]]) { $lost[] = $course['id']; }
+            if ($course && (int)$course['teacher_uid'] && $teachers[0][0] >= 0 && Mask::of($course['teacher_name'], $course['teacher_key']) !== self::key($found, $teachers[0][0])) { $lost[] = $course['id']; }
         }
         foreach ($found['changes'] as [$room, $id, $who]) {
             if (!isset($map[$room])) { continue; }
             $jobs[$who]['count'] = ($jobs[$who]['count'] ?? 0) + 1;
             $changes[$found['subjects'][$id] . ' → ' . $found['teachers'][$who]][] = $map[$room]['name'];
         }
-        foreach (array_unique(array_column($map, 'grade')) as $grade) {
-            if (Periods::closed($term, (int)$grade)) { $busy[] = Page::l('timetable_closed', $grade); } elseif (Periods::locked($term, (int)$grade)) { $busy[] = Page::l('timetable_locked', $grade); }
-        }
-        return ['weighted' => $weighted, 'subjects' => $subjects, 'conflicts' => $conflicts, 'locked' => $busy,
+        return ['weighted' => $weighted, 'subjects' => $subjects, 'conflicts' => $conflicts, 'locked' => Periods::alerts($term, array_column($map, 'grade')),
             'changes' => array_map(static fn($name, $rooms) => $name . '：' . implode('、', $rooms), array_keys($changes), $changes)];
     }
 
@@ -400,10 +427,9 @@ final class Timetable
             if (!isset($map[$room])) { continue; }
             $count++;
             if (!$uids[$who]) { $empty++; }
-            $name = $found['teachers'][$who];
-            // 範本只填帳號時沒有姓名可記。
-            if (Db::exec('UPDATE {classes} SET homeroom_uid=?,homeroom_name=? WHERE id=?', $uids[$who], $name === ($found['unames'][$who] ?? null) ? '' : $name, (int)$map[$room]['id'])) {
-                Db::audit('homeroom', $map[$room]['name'] . ' ' . $name . ' uid=' . $uids[$who]);
+            [$name, $key] = self::person($found, $who);
+            if (Db::exec('UPDATE {classes} SET homeroom_uid=?,homeroom_name=?,homeroom_key=? WHERE id=?', $uids[$who], $name, $key, (int)$map[$room]['id'])) {
+                Db::audit('homeroom', $map[$room]['name'] . ' ' . ($name !== '' ? $name : $found['unames'][$who] ?? '') . ' uid=' . $uids[$who]);
             }
         }
         return [$count, $empty];
@@ -429,9 +455,9 @@ final class Timetable
             self::check($term, $found);
             [$map] = self::rooms($term, $found);
             $uids = self::accounts($found, $form);
-            $swap = $seen = $closed = $locked = $targets = $marks = $kept = [];
+            $swap = $seen = $targets = $marks = $kept = [];
             if ($form['changes']) { foreach ($found['changes'] as [$room, $id, $who]) { $swap[$room . "\n" . $id] = $who; } }
-            $count = $empty = $skipped = 0;
+            $count = $empty = 0;
             foreach ($found['rows'] as [$room, $id, $teachers]) {
                 if (!isset($map[$room], $form['pick'][$id])) { continue; }
                 $class = $map[$room];
@@ -449,32 +475,23 @@ final class Timetable
                     self::periods($periods, $class['name'] . ' ' . $subject);
                 }
                 $who = $swap[$room . "\n" . $id] ?? $who;
-                $closed[$grade] ??= Periods::closed($term, $grade);
-                $locked[$grade] ??= (bool)Periods::locked($term, $grade);
                 $subjectId = Subjects::find($termId, $grade, $subject);
-                if ($closed[$grade] || $locked[$grade]) {
-                    // 已鎖定的年級不能改變已公布成績的加權，只能更換既有課程的教師。
-                    $course = $closed[$grade] || !$subjectId ? null : Db::row('SELECT id FROM {courses} WHERE class_id=? AND subject_id=?', (int)$class['id'], $subjectId);
-                    if (!$course || $who < 0) { $skipped++; continue; }
-                    Db::exec('UPDATE {courses} SET teacher_uid=?,teacher_name=? WHERE id=?', $uids[$who], $found['teachers'][$who], (int)$course['id']);
-                } else {
-                    if (!$subjectId) { $subjectId = Db::insert('subjects', ['name' => $subject]); }
-                    Subjects::ensure($term, $grade, $subjectId, $subject);
-                    // 好成績標題括號內的數字就是臺南市加權。
-                    if ($form['weights'] && $found['kind'] === 'haochengji') { $marks[$grade][$subjectId][(int)$class['id']] = $teachers[0][1]; }
-                    // 檔案沒有教師時，保留課程原有的教師。
-                    Db::exec('INSERT INTO {courses} (term_id,class_id,subject_id,domain,periods,teacher_uid,teacher_name) VALUES ? ON DUPLICATE KEY UPDATE domain=VALUES(domain),periods=VALUES(periods)'
-                        . ($who < 0 ? '' : ',teacher_uid=VALUES(teacher_uid),teacher_name=VALUES(teacher_name)'),
-                        [$termId, (int)$class['id'], $subjectId, $domain, $periods, $uids[$who] ?? 0, $found['teachers'][$who] ?? '']);
-                }
+                if (!$subjectId) { $subjectId = Db::insert('subjects', ['name' => $subject]); }
+                Subjects::ensure($term, $grade, $subjectId, $subject);
+                // 好成績標題括號內的數字就是臺南市加權。
+                if ($form['weights'] && $found['kind'] === 'haochengji') { $marks[$grade][$subjectId][(int)$class['id']] = $teachers[0][1]; }
+                // 檔案沒有教師時，保留課程原有的教師。
+                Db::exec('INSERT INTO {courses} (term_id,class_id,subject_id,domain,periods,teacher_uid,teacher_name,teacher_key) VALUES ? ON DUPLICATE KEY UPDATE domain=VALUES(domain),periods=VALUES(periods)'
+                    . ($who < 0 ? '' : ',teacher_uid=VALUES(teacher_uid),teacher_name=VALUES(teacher_name),teacher_key=VALUES(teacher_key)'),
+                    [$termId, (int)$class['id'], $subjectId, $domain, $periods, $uids[$who] ?? 0, ...self::person($found, $who)]);
                 $count++;
                 if (!($uids[$who] ?? 0)) { $empty++; }
             }
             foreach ($marks as $grade => $list) { array_push($kept, ...Subjects::record($term, $grade, $list)); }
             $rooms = $form['homerooms'] ? self::assign($map, $found, $uids) : [0, 0];
-            if (!$count && !$skipped && !$rooms[0]) { throw Failure::of('timetable_nothing'); }
-            Db::audit('import', 'courses ' . $found['kind'] . ' term#' . $termId . ' rows=' . $count . ' skipped=' . $skipped . ' homerooms=' . $rooms[0]);
-            return Page::l('timetable_done_courses', $count, $empty, $skipped) . ($rooms[0] ? Page::l('timetable_done_both', ...$rooms) : '') . ($kept ? Page::l('timetable_weight_kept', implode('、', array_unique($kept))) : '');
+            if (!$count && !$rooms[0]) { throw Failure::of('timetable_nothing'); }
+            Db::audit('import', 'courses ' . $found['kind'] . ' term#' . $termId . ' rows=' . $count . ' homerooms=' . $rooms[0]);
+            return Page::l('timetable_done_courses', $count, $empty) . ($rooms[0] ? Page::l('timetable_done_both', ...$rooms) : '') . ($kept ? Page::l('timetable_weight_kept', implode('、', array_unique($kept))) : '');
         });
     }
 }

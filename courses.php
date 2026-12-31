@@ -1,12 +1,12 @@
 <?php
-/** 課程、領域節數、任課教師與導師匯入。 */
+/** 教師帳號對應、課程、領域節數、任課教師與導師匯入。 */
 use Xmf\Request;
-use XoopsModules\Roki_grades\{Courses, Failure, Page, Setup, Sheet, Terms, Timetable};
+use XoopsModules\Roki_grades\{Courses, Failure, Mask, Page, Periods, Setup, Sheet, Teachers, Terms, Timetable};
 
 require_once __DIR__ . '/header.php';
 Page::allow('courses');
 $error = '';
-$term = $plan = null;
+$term = $plan = $done = null;
 try {
     $term = Terms::pick(Page::int('term'));
     $op = Page::op();
@@ -18,7 +18,12 @@ try {
         case 'course_import':
             Page::check();
             if (!$term) { throw Failure::of('term_missing'); }
-            Page::go($back, Page::l('import_done', Setup::courses((int)$term['id'], Sheet::upload('file'))));
+            $done = Page::report($back, Setup::courses((int)$term['id'], Sheet::upload('file')));
+            break;
+        case 'teacher_import':
+            Page::check();
+            Mask::choose('teachers');
+            $done = Page::report($back, Teachers::import(Sheet::uploadAll('file')));
             break;
         case 'timetable_preview':
             Page::check();
@@ -32,6 +37,7 @@ try {
             // 有誤時回到預覽，不必重新上傳。
             $plan = Timetable::plan($term, $found, false);
             if (Request::getString('complete', '', 'POST') !== '1') { throw Failure::of('form_truncated'); }
+            Mask::choose('teachers');
             Page::go($back, Timetable::saveCourses((int)$term['id'], $found, ['pick' => Request::getArray('pick', [], 'POST'), 'name' => Request::getArray('name', [], 'POST'),
                 'domain' => Request::getArray('domain', [], 'POST'), 'uname' => Request::getArray('uname', [], 'POST'), 'accept' => Request::getArray('accept', [], 'POST'),
                 'who' => Request::getArray('who', [], 'POST'), 'periods' => Request::getArray('periods', [], 'POST'), 'changes' => Page::int('changes', 'POST') === 1, 'weights' => Page::int('weights', 'POST') === 1, 'homerooms' => Page::int('homerooms', 'POST') === 1]));
@@ -52,6 +58,7 @@ try {
             // 有誤時回到預覽，不必重新上傳。
             $plan = Timetable::plan($term, $found, true);
             if (Request::getString('complete', '', 'POST') !== '1') { throw Failure::of('form_truncated'); }
+            Mask::choose('teachers');
             Page::go($back, Timetable::saveHomerooms((int)$term['id'], $found, ['uname' => Request::getArray('uname', [], 'POST'), 'accept' => Request::getArray('accept', [], 'POST')]));
             break;
         case 'course_destroy':
@@ -68,4 +75,4 @@ try {
 } catch (Failure $e) {
     $error = $e->getMessage();
 }
-Page::manage('courses', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'plan' => $plan, 'courses' => $term && !$plan ? Courses::get_all((int)$term['id']) : []]);
+Page::manage('courses', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'plan' => $plan, 'done' => $done, 'mask' => Mask::on('teachers'), 'accounts' => Teachers::total(), 'locked' => $term && !$plan ? Periods::alerts($term) : [], 'courses' => $term && !$plan ? Courses::get_all((int)$term['id']) : []]);

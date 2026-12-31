@@ -18,7 +18,7 @@ final class Rights
         return (int)$xoopsModule->getVar('mid');
     }
 
-    /** 每次請求都重新查核；permissions（功能權限頁）只限模組管理者，不能授權。 */
+    /** 每次請求都重新查核；permissions（功能權限頁）只限管理者，不能授權給群組。 */
     public static function allowed(string $feature): bool
     {
         return self::held(Access::user(), $feature);
@@ -56,7 +56,7 @@ final class Rights
         return $menu;
     }
 
-    /** 有管理權或任一功能權限的帳號。@return array<int,string> uid => simulate_manager 或 simulate_staff_role */
+    /** 有管理權或任一功能權限的帳號。@return array<int,string> uid => simulate_manager、simulate_manager_named 或 simulate_staff_role */
     public static function holders(): array
     {
         $handler = xoops_getHandler('groupperm');
@@ -64,6 +64,7 @@ final class Rights
         foreach (array_keys(self::FEATURES) as $feature) {
             foreach ($handler->getGroupIds('roki_grades_' . $feature, 1, self::mid()) as $group) { $found[(int)$group] = 'simulate_staff_role'; }
         }
+        foreach (Managers::groups() as $group) { $found[$group] = 'simulate_manager_named'; }
         foreach ([XOOPS_GROUP_ADMIN, ...$handler->getGroupIds('module_admin', self::mid(), 1)] as $group) { $found[(int)$group] = 'simulate_manager'; }
         asort($found);
         $list = [];
@@ -86,7 +87,7 @@ final class Rights
         $groups = [];
         foreach (xoops_getHandler('member')->getGroupList() as $id => $name) {
             $id = (int)$id;
-            if (in_array($id, [(int)XOOPS_GROUP_ADMIN, (int)XOOPS_GROUP_USERS, (int)XOOPS_GROUP_ANONYMOUS], true)) { continue; }
+            if (in_array($id, [(int)XOOPS_GROUP_ADMIN, (int)XOOPS_GROUP_USERS, (int)XOOPS_GROUP_ANONYMOUS, ...Managers::groups()], true)) { continue; }
             $groups[] = ['id' => $id, 'name' => htmlspecialchars_decode((string)$name, ENT_QUOTES), 'admin' => in_array($id, $admins, true), 'reader' => in_array($id, $readers, true),
                 'cells' => array_map(static fn($feature) => ['key' => $feature, 'name' => Page::l('feature_' . $feature), 'chosen' => in_array($id, $chosen[$feature], true)], array_keys(self::FEATURES))];
         }
@@ -121,16 +122,31 @@ final class Rights
         });
     }
 
-    private static function config(): \XoopsObject
+    private static function config(string $name): \XoopsObject
     {
         $criteria = new \CriteriaCompo(new \Criteria('conf_modid', (string)self::mid()));
-        $criteria->add(new \Criteria('conf_name', 'school_code'));
+        $criteria->add(new \Criteria('conf_name', $name));
         return xoops_getHandler('config')->getConfigs($criteria)[0] ?? throw new \RuntimeException('Missing config');
     }
 
     public static function school(): string
     {
-        return (string)self::config()->getVar('conf_value', 'n');
+        return (string)self::config('school_code')->getVar('conf_value', 'n');
+    }
+
+    /** 模組設定值。學生登入時由 tad_login 的頁面呼叫，不可用目前頁面的模組編號。 */
+    public static function setting(string $name, string $default): string
+    {
+        $module = xoops_getHandler('module')->getByDirname('roki_grades');
+        return (string)(xoops_getHandler('config')->getConfigsByCat(0, (int)$module->getVar('mid'))[$name] ?? $default);
+    }
+
+    /** 呼叫者須先查核權限。 */
+    public static function saveSetting(string $name, string $value): void
+    {
+        $config = self::config($name);
+        $config->setVar('conf_value', $value);
+        if (!xoops_getHandler('config')->insertConfig($config)) { throw new \RuntimeException('Config write failure'); }
     }
 
     /** 學校代碼與站台後台「偏好設定」是同一個值；空白代表不自動綁定。 */
@@ -138,9 +154,7 @@ final class Rights
     {
         if (!Access::isAdmin()) { throw Failure::of('denied'); }
         if (!preg_match('/^(\d{6})?$/D', $code)) { throw Failure::of('school_invalid'); }
-        $config = self::config();
-        $config->setVar('conf_value', $code);
-        if (!xoops_getHandler('config')->insertConfig($config)) { throw new \RuntimeException('Config write failure'); }
+        self::saveSetting('school_code', $code);
         Db::audit('settings', 'school_code: ' . ($code === '' ? '-' : $code));
     }
 }

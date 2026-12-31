@@ -134,6 +134,16 @@ final class Periods
         return $locked;
     }
 
+    /** 匯入不受鎖定限制，只提醒：已有段考鎖定的年級各一則。$grades 為 null 時檢查全部年級。 */
+    public static function alerts(array $term, ?array $grades = null): array
+    {
+        $notes = [];
+        foreach (array_unique(array_map('intval', $grades ?? self::grades($term))) as $grade) {
+            if (self::locked($term, $grade)) { $notes[] = Page::l('import_locked', $grade); }
+        }
+        return $notes;
+    }
+
     /** 某年級中，某評量項目所屬段次的狀態。 */
     public static function state_of(array $term, int $grade, int $componentId): ?array
     {

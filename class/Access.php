@@ -29,8 +29,14 @@ final class Access
         return (int)self::user()?->getVar('uid');
     }
 
-    /** 該帳號是否為本模組管理者。 */
+    /** 可使用前台全部管理功能：模組管理者，或由後台指定的管理者。 */
     public static function manages(?\XoopsUser $user): bool
+    {
+        return $user && (self::owns($user) || Managers::has($user));
+    }
+
+    /** 該帳號是否為 XOOPS 的本模組管理者；只有他們能開站台後台並指定管理者。 */
+    public static function owns(?\XoopsUser $user): bool
     {
         global $xoopsModule;
         return $user && is_object($xoopsModule) && $xoopsModule->getVar('dirname') === 'roki_grades' && $user->isAdmin((int)$xoopsModule->getVar('mid'));

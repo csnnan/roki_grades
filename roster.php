@@ -1,11 +1,11 @@
 <?php
 /** 名冊匯入、導師指派、綁定碼與家長帳號管理。 */
-use XoopsModules\Roki_grades\{Classes, Codes, Failure, Page, Parents, Setup, Sheet, Terms};
+use XoopsModules\Roki_grades\{Classes, Codes, Failure, Mask, Page, Parents, Periods, Setup, Sheet, Terms};
 
 require_once __DIR__ . '/header.php';
 Page::allow('roster');
 $error = '';
-$term = $class = null;
+$term = $class = $done = null;
 try {
     $term = Terms::pick(Page::int('term'));
     $op = Page::op();
@@ -19,12 +19,14 @@ try {
         case 'roster_import':
             Page::check();
             if (!$term) { throw Failure::of('term_missing'); }
-            Page::go($back, Page::l('import_done', Setup::roster((int)$term['id'], Sheet::upload('file'))));
+            Mask::choose('students');
+            $done = Page::report($back, Setup::roster((int)$term['id'], Sheet::upload('file')));
             break;
         case 'passport_import':
             Page::check();
             if (!$term) { throw Failure::of('term_missing'); }
-            Page::go($back, Page::l('passport_done', ...Setup::passport((int)$term['id'], Sheet::uploadAll('file'))));
+            Mask::choose('students');
+            $done = Page::report($back, Setup::passport((int)$term['id'], Sheet::uploadAll('file')));
             break;
         case 'homeroom_update':
             Page::check();
@@ -72,5 +74,5 @@ try {
 }
 $classes = $term ? Classes::get_all((int)$term['id']) : [];
 if ($class) { $class = array_column($classes, null, 'id')[$class['id']]; }
-Page::manage('roster', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'classes' => $classes, 'class' => $class, 'plan' => $plan,
+Page::manage('roster', ['error' => $error, 'terms' => Terms::all(), 'term' => $term, 'classes' => $classes, 'class' => $class, 'done' => $done, 'mask' => Mask::on('students'), 'locked' => $term && !$class ? Periods::alerts($term) : [],
     'students' => $class ? Classes::students((int)$class['id']) : []]);

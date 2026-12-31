@@ -1,7 +1,18 @@
 <{if !$rg.term}><p><{$smarty.const._MD_ROKIGRADES_TERM_MISSING}></p><{else}>
 <{include file="db:sub_roki_grades_term.tpl" page="courses.php"}>
 <{if $rg.plan}><{include file="db:sub_roki_grades_manage_timetable.tpl" page="courses.php"}><{else}>
-<h3><{$smarty.const._AM_ROKIGRADES_COURSES_ALL}></h3><p><{$smarty.const._AM_ROKIGRADES_COURSES_WAYS}></p><h4><{$smarty.const._AM_ROKIGRADES_TIMETABLE_COURSES}></h4><p><{$smarty.const._AM_ROKIGRADES_TIMETABLE_COURSES_HELP}></p>
+<h3><{$smarty.const._AM_ROKIGRADES_COURSES_ALL}></h3><p><{$smarty.const._AM_ROKIGRADES_COURSES_WAYS}></p>
+<{if $rg.locked}><ul><{foreach $rg.locked as $x}><li><span class="rg-warn"><{$x}></span></li><{/foreach}></ul><{/if}>
+<h4><{$smarty.const._AM_ROKIGRADES_TEACHER_IMPORT}></h4><p><{$smarty.const._AM_ROKIGRADES_TEACHER_HELP}></p><{if $rg.accounts}><p><{$rg.accounts|string_format:$smarty.const._AM_ROKIGRADES_TEACHER_TOTAL}></p><{/if}>
+<ol class="rg-howto">
+<li><{$smarty.const._AM_ROKIGRADES_TEACHER_STEP_1A}><a href="https://epassport.tn.edu.tw/" target="_blank" rel="noopener noreferrer" title="<{$smarty.const._MD_ROKIGRADES_NEW_WINDOW}>"><{$smarty.const._AM_ROKIGRADES_TEACHER_SITE}></a><{$smarty.const._AM_ROKIGRADES_TEACHER_STEP_1B}></li>
+<li><{$smarty.const._AM_ROKIGRADES_TEACHER_STEP_2}><figure><img src="<{$rg_base}>assets/epassport.png?v=<{$rg_stamp}>" width="893" height="809" loading="lazy" alt="<{$smarty.const._AM_ROKIGRADES_TEACHER_ALT}>"><figcaption><{$smarty.const._AM_ROKIGRADES_TEACHER_FIGURE}></figcaption></figure></li>
+<li><{$smarty.const._AM_ROKIGRADES_TEACHER_STEP_3}></li>
+<li><{$smarty.const._AM_ROKIGRADES_TEACHER_STEP_4}></li>
+<li><{$smarty.const._AM_ROKIGRADES_TEACHER_STEP_5}></li>
+</ol>
+<form method="post" enctype="multipart/form-data" action="<{$rg_base}>courses.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="teacher_import"><p><label for="rg-accounts"><{$smarty.const._MD_ROKIGRADES_FILE}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-accounts" class="form-control" type="file" name="file" accept=".xlsx,.csv" required></p><{include file="db:sub_roki_grades_manage_mask.tpl" id="rg-mask" help=$smarty.const._AM_ROKIGRADES_MASK_TEACHERS}><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_IMPORT}></button></form>
+<h4><{$smarty.const._AM_ROKIGRADES_TIMETABLE_COURSES}></h4><p><{$smarty.const._AM_ROKIGRADES_TIMETABLE_COURSES_HELP}></p>
 <form method="post" enctype="multipart/form-data" action="<{$rg_base}>courses.php?term=<{$rg.term.id}>"><{$rg_token}><input type="hidden" name="op" value="timetable_preview"><p><label for="rg-timetable"><{$smarty.const._MD_ROKIGRADES_FILE}> <span class="rg-required" aria-hidden="true"><{$smarty.const._MD_ROKIGRADES_REQUIRED}></span></label><input id="rg-timetable" class="form-control" type="file" name="file" accept=".xlsx,.csv" required></p><button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_TIMETABLE_PREVIEW}></button></form>
 <h4><{$smarty.const._AM_ROKIGRADES_HOMEROOM_IMPORT}></h4><p><{$smarty.const._AM_ROKIGRADES_HOMEROOM_IMPORT_HELP}></p>
 <p><a class="btn btn-secondary" href="<{$rg_base}>courses.php?op=homeroom_template&amp;term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_HOMEROOM_DOWNLOAD}></a></p>

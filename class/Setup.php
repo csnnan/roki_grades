@@ -43,6 +43,12 @@ final class Setup
         });
     }
 
+    /** 合併重複列的說明；沒有重複時為空字串。 */
+    public static function merged(int $same): string
+    {
+        return $same ? Page::l('import_merged', $same) : '';
+    }
+
     private static function field(array $record, string $key, int $length): string
     {
         $title = Page::l($key);
@@ -58,14 +64,16 @@ final class Setup
         return self::field([$title => is_string($form[$key] ?? null) ? trim($form[$key]) : ''], $title, 40);
     }
 
-    public static function roster(int $termId, array $rows): int
+    /** @return array{text:string,notes:string[]} */
+    public static function roster(int $termId, array $rows): array
     {
-        return self::enroll($termId, Sheet::records($rows, self::titles(self::ROSTER), ['grade', 'class', 'seat', 'student_no', 'name']))[0];
+        $done = self::enroll($termId, Sheet::records($rows, self::titles(self::ROSTER), ['grade', 'class', 'seat', 'student_no', 'name']));
+        return ['text' => Page::l('roster_done', $done['count']) . self::merged($done['same']), 'notes' => $done['notes']];
     }
 
     /**
      * 由學生認證系統複製的表格匯入，連同 OpenID 帳號；學生第一次登入時依帳號綁定（見 Openid::bind()）。
-     * @param array $sheets [工作表名稱 => 列] @return array{int,int} 學生數、有 OpenID 帳號的人數
+     * @param array $sheets [工作表名稱 => 列] @return array{text:string,notes:string[]}
      */
     public static function passport(int $termId, array $sheets): array
     {
@@ -76,25 +84,14 @@ final class Setup
             $no = Openid::class_no($class['name'], (int)$class['grade']);
             if ($no) { $rooms[$class['grade'] . '-' . $no] = $class['name']; }
         }
-        return self::enroll($termId, $records, $rooms);
+        $done = self::enroll($termId, $records, $rooms);
+        return ['text' => Page::l('passport_done', $done['count'], $done['openids']) . self::merged($done['same']), 'notes' => $done['notes']];
     }
 
     /** 各年級依序貼在同一張或不同工作表；略過標題之前的列與重複的標題列。 */
     public static function passportRecords(array $sheets): array
     {
-        $titles = self::titles(self::PASSPORT);
-        $records = [];
-        foreach ($sheets as $name => $rows) {
-            foreach ($rows as $number => $row) {
-                if (in_array($titles['student_no'], $row, true) && in_array($titles['openid'], $row, true)) { break; }
-                unset($rows[$number]);
-            }
-            if (!$rows) { continue; }
-            foreach (Sheet::records($rows, $titles, array_keys($titles)) as $number => $record) {
-                if ($record['student_no'] === $titles['student_no'] || implode('', $record) === '') { continue; }
-                $records[$name === array_key_first($sheets) ? $number : $name . '!' . $number] = $record;
-            }
-        }
+        $records = Sheet::pasted($sheets, self::titles(self::PASSPORT), ['student_no', 'openid']);
         if (!$records) { throw Failure::of('passport_empty'); }
         return $records;
     }
@@ -122,16 +119,51 @@ final class Setup
         Db::exec('UPDATE {students} SET openid=? WHERE id=?', $openid, $studentId);
     }
 
-    /** @param array|null $rooms 由學生認證系統匯入時的「年級-班號」=> 班級名稱 @return array{int,int} */
+    /** 名冊中的所有學生，供匯入時比對。 */
+    private static function known(): array
+    {
+        $known = ['id' => [], 'no' => [], 'bare' => [], 'openid' => []];
+        foreach (Db::rows('SELECT id,student_no,name,name_key,openid FROM {students}') as $row) { self::remember($known, $row); }
+        return $known;
+    }
+
+    private static function remember(array &$known, array $row): void
+    {
+        $id = (int)$row['id'];
+        $known['id'][$id] = $row;
+        $known['no'][$row['student_no']] = $id;
+        if (ctype_digit($row['student_no'])) { $known['bare'][ltrim($row['student_no'], '0')][$id] = $id; }
+        if ((string)$row['openid'] !== '') { $known['openid'][$row['openid']] = $id; }
+    }
+
+    /**
+     * 檔案中的學生是名冊裡的哪一位，避免同一人建立兩次：學號相同；或姓名相同，而且學號只差開頭的 0
+     * （貼到 Excel 時會被去掉）或 OpenID 帳號相同。只有姓名相同不算。
+     * @return int 學生編號；0 代表名冊中沒有
+     */
+    public static function same(array $known, string $no, string $name, string $openid): int
+    {
+        if (isset($known['no'][$no])) { return $known['no'][$no]; }
+        $ids = ctype_digit($no) ? $known['bare'][ltrim($no, '0')] ?? [] : [];
+        if (isset($known['openid'][$openid])) { $ids[] = $known['openid'][$openid]; }
+        $ids = array_unique(array_filter($ids, static fn($id) => Openid::same_name($known['id'][$id]['name'], $name)
+            || Mask::of($known['id'][$id]['name'], $known['id'][$id]['name_key'] ?? '') === Mask::key($name)));
+        return count($ids) === 1 ? reset($ids) : 0;
+    }
+
+    /**
+     * 同一位學生重複出現時合併，以後面的列為準；不同學生的座號或 OpenID 帳號相同時照樣匯入並列出來。
+     * @param array|null $rooms 由學生認證系統匯入時的「年級-班號」=> 班級名稱
+     * @return array{count:int,same:int,openids:int,notes:string[]}
+     */
     private static function enroll(int $termId, array $records, ?array $rooms = null): array
     {
-        $seenOpenids = [];
-        $seenStudents = [];
-        $seenSeats = [];
+        $done = $owners = $shared = $grades = $notes = $known = [];
         $term = null;
-        $closed = [];
-        $count = self::run($records, static function ($record) use ($termId, $rooms, &$seenOpenids, &$seenStudents, &$seenSeats, &$term, &$closed) {
+        $same = 0;
+        self::run($records, static function ($record) use ($termId, $rooms, &$done, &$owners, &$shared, &$grades, &$notes, &$known, &$term, &$same) {
             $term ??= Terms::hold($termId);
+            $known = $known ?: self::known();
             if ($rooms !== null) { $record = self::passportRow($record, $rooms); }
             $openid = $record['openid'] ?? '';
             $grade = self::field($record, 'grade', 2);
@@ -140,73 +172,98 @@ final class Setup
             $no = self::field($record, 'student_no', 30);
             $name = self::field($record, 'name', 60);
             Subjects::checkGrade($term, $grade);
-            if ($closed[(int)$grade] ??= Periods::closed($term, (int)$grade)) { throw Failure::of('term_locked'); }
+            $grades[(int)$grade] = (int)$grade;
             if (!ctype_digit($seat) || (int)$seat < 1) { throw Failure::of('seat_invalid'); }
-            if (isset($seenStudents[$no])) { throw Failure::of('student_duplicate', $no); }
-            $seatKey = $className . "\n" . (int)$seat;
-            if (isset($seenSeats[$seatKey])) { throw Failure::of('seat_duplicate', $className, $seat); }
-            if (isset($seenOpenids[$openid])) { throw Failure::of('passport_duplicate', $openid); }
-            $seenStudents[$no] = $seenSeats[$seatKey] = true;
-            if ($openid !== '') { $seenOpenids[$openid] = true; }
 
             $class = Db::row('SELECT id,grade FROM {classes} WHERE term_id=? AND name=?', $termId, $className);
             if ($class && (int)$class['grade'] !== (int)$grade) { throw Failure::of('grade_mismatch', $className); }
             $classId = $class ? (int)$class['id'] : Db::insert('classes', ['term_id' => $termId, 'grade' => (int)$grade, 'name' => $className]);
-            $student = Db::row('SELECT id,name,openid FROM {students} WHERE student_no=?', $no);
+            $studentId = self::same($known, $no, $name, $openid);
+            $student = $known['id'][$studentId] ?? null;
+            $now = ['room' => $className, 'seat' => (int)$seat, 'name' => $name];
+            if (isset($done[$studentId])) {
+                $same++;
+                if ($done[$studentId] !== $now) { $notes[] = Page::l('student_twice', $no, $done[$studentId]['name'] . ' ' . $done[$studentId]['room'] . '-' . $done[$studentId]['seat'], $name . ' ' . $className . '-' . (int)$seat); }
+            }
+            [$stored, $key] = Mask::store('students', $name);
+            // 檔案中的姓名就是已遮蔽的文字時，沿用原本的比對碼。
+            if ($student && $student['name_key'] !== '' && $student['name'] === $name) { [$stored, $key] = [$name, $student['name_key']]; }
             if (!$student) {
-                $studentId = Db::insert('students', ['student_no' => $no, 'name' => $name]);
+                $studentId = Db::insert('students', ['student_no' => $no, 'name' => $stored, 'name_key' => $key]);
+                $student = ['id' => $studentId, 'openid' => null];
             } else {
-                $studentId = (int)$student['id'];
-                if ($student['name'] !== $name) {
-                    Db::exec('UPDATE {students} SET name=? WHERE id=?', $name, $studentId);
-                    Db::audit('student', $no . ' ' . $student['name'] . '>' . $name);
+                // 只差開頭的 0 時保留位數較多的學號。
+                if (ltrim($no, '0') === ltrim($student['student_no'], '0') && strlen($no) < strlen($student['student_no'])) { $no = $student['student_no']; }
+                if ($student['name'] !== $stored || $student['name_key'] !== $key || $student['student_no'] !== $no) {
+                    Db::exec('UPDATE {students} SET name=?,name_key=?,student_no=? WHERE id=?', $stored, $key, $no, $studentId);
+                    // 只是遮蔽或還原同一人的姓名時不記；遮蔽時紀錄中也不留完整姓名。
+                    if ($student['student_no'] !== $no || Mask::of($student['name'], $student['name_key']) !== Mask::of($stored, $key)) {
+                        Db::audit('student', $student['student_no'] . ' ' . Mask::store('students', $student['name'])[0] . '>' . $no . ' ' . $stored);
+                    }
+                    unset($known['no'][$student['student_no']]);
                 }
             }
-            if ($openid !== '' && ($student['openid'] ?? null) !== $openid) { self::register($studentId, $no, $openid); }
+            $done[$studentId] = $now;
+            if ($openid !== '') {
+                // 兩位不同的學生使用同一個帳號時無法判斷是誰的，都不登記。
+                if (($owners[$openid] ??= $studentId) !== $studentId) { $shared[$openid] = true; }
+                if (isset($shared[$openid])) {
+                    Db::exec('UPDATE {students} SET openid=NULL WHERE openid=?', $openid);
+                    $openid = '';
+                } elseif ($student['openid'] !== $openid) {
+                    self::register($studentId, $no, $openid);
+                }
+            }
+            self::remember($known, ['id' => $studentId, 'student_no' => $no, 'name' => $stored, 'name_key' => $key, 'openid' => $openid !== '' ? $openid : $student['openid']]);
             if (($record['uname'] ?? '') !== '') { self::bindStudent($studentId, Page::account($record['uname']), 'import'); }
             Db::exec('INSERT INTO {enrollments} (term_id,class_id,student_id,seat_no,active) VALUES ?
                 ON DUPLICATE KEY UPDATE class_id=VALUES(class_id),seat_no=VALUES(seat_no),active=1', [$termId, $classId, $studentId, (int)$seat, 1]);
         });
-        Db::audit('import', 'roster term#' . $termId . ' rows=' . $count . ($rooms === null ? '' : ' openid=' . count($seenOpenids)));
-        return [$count, count($seenOpenids)];
+        foreach (array_keys($shared) as $openid) { $notes[] = Page::l('passport_duplicate', $openid); }
+        $seats = [];
+        foreach ($done as $x) { $seats[$x['room'] . "\n" . $x['seat']][] = $x['name']; }
+        foreach ($seats as $key => $names) { if (count($names) > 1) { $notes[] = Page::l('seat_duplicate', ...[...explode("\n", $key), implode('、', $names)]); } }
+        $openids = count($owners) - count($shared);
+        Db::audit('import', 'roster term#' . $termId . ' rows=' . count($done) . ($rooms === null ? '' : ' openid=' . $openids));
+        return ['count' => count($done), 'same' => $same, 'openids' => $openids, 'notes' => [...Periods::alerts($term, $grades), ...$notes]];
     }
 
-    public static function courses(int $termId, array $rows): int
+    /** @return array{text:string,notes:string[]} */
+    public static function courses(int $termId, array $rows): array
     {
         $records = Sheet::records($rows, self::titles(self::COURSES), ['class', 'subject', 'periods']);
-        $seen = [];
+        $seen = $grades = [];
         $term = null;
-        $closed = $locked = [];
-        $count = self::run($records, static function ($record) use ($termId, &$seen, &$term, &$closed, &$locked) {
+        $same = 0;
+        $count = self::run($records, static function ($record) use ($termId, &$seen, &$term, &$same, &$grades) {
             $term ??= Terms::hold($termId);
             $className = self::field($record, 'class', 40);
             $subject = self::field($record, 'subject', 40);
             $periods = self::field($record, 'periods', 5);
             $domain = ($record['domain'] ?? '') === '' ? $subject : self::field($record, 'domain', 40);
             if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/D', $periods) || Calculator::units($periods) === 0) { throw Failure::of('periods_invalid'); }
-            if (isset($seen[$className . "\n" . $subject])) { throw Failure::of('course_duplicate', $className, $subject); }
-            $seen[$className . "\n" . $subject] = true;
-            $class = Db::row('SELECT id,grade FROM {classes} WHERE term_id=? AND name=?', $termId, $className);
-            if (!$class) { throw Failure::of('class_unknown', $className); }
-            if ($closed[(int)$class['grade']] ??= Periods::closed($term, (int)$class['grade'])) { throw Failure::of('term_locked'); }
-            $teacher = Page::account($record['uname'] ?? '');
-            $subjectId = Subjects::find($termId, (int)$class['grade'], $subject);
-            // 新增課程或改節數、領域會影響已鎖定段考的加權與合併，因此有段考鎖定時只能換教師。
-            if ($locked[(int)$class['grade']] ??= Periods::locked($term, (int)$class['grade'])) {
-                $course = $subjectId ? Db::row('SELECT id,domain,periods FROM {courses} WHERE class_id=? AND subject_id=?', (int)$class['id'], $subjectId) : null;
-                if (!$course || $course['domain'] !== $domain || Calculator::units((string)$course['periods']) !== Calculator::units($periods)) { throw Failure::of('course_locked', $className, $subject); }
-                Db::exec("UPDATE {courses} SET teacher_name=IF(teacher_uid=?,teacher_name,''),teacher_uid=? WHERE id=?", $teacher, $teacher, (int)$course['id']);
+            // 完全相同的列只算一次；教師或節數不同時無法判斷以哪一列為準。
+            $row = [$domain, Calculator::units($periods), $record['uname'] ?? ''];
+            if (isset($seen[$className . "\n" . $subject])) {
+                if ($seen[$className . "\n" . $subject] !== $row) { throw Failure::of('course_duplicate', $className, $subject); }
+                $same++;
                 return;
             }
+            $seen[$className . "\n" . $subject] = $row;
+            $class = Db::row('SELECT id,grade FROM {classes} WHERE term_id=? AND name=?', $termId, $className);
+            if (!$class) { throw Failure::of('class_unknown', $className); }
+            $grades[(int)$class['grade']] = (int)$class['grade'];
+            $teacher = Page::account($record['uname'] ?? '');
+            $subjectId = Subjects::find($termId, (int)$class['grade'], $subject);
             $subjectId ??= Db::insert('subjects', ['name' => $subject]);
             Subjects::ensure($term, (int)$class['grade'], $subjectId, $subject);
             // 換了帳號就清掉課表匯入的教師姓名，以免名稱與帳號不是同一人。
             Db::exec("INSERT INTO {courses} (term_id,class_id,subject_id,domain,periods,teacher_uid) VALUES ?
-                ON DUPLICATE KEY UPDATE domain=VALUES(domain),periods=VALUES(periods),teacher_name=IF(teacher_uid=VALUES(teacher_uid),teacher_name,''),teacher_uid=VALUES(teacher_uid)",
+                ON DUPLICATE KEY UPDATE domain=VALUES(domain),periods=VALUES(periods),teacher_name=IF(teacher_uid=VALUES(teacher_uid),teacher_name,''),teacher_key=IF(teacher_uid=VALUES(teacher_uid),teacher_key,''),teacher_uid=VALUES(teacher_uid)",
                 [$termId, (int)$class['id'], $subjectId, $domain, $periods, $teacher]);
         });
-        Db::audit('import', 'courses term#' . $termId . ' rows=' . $count);
-        return $count;
+        Db::audit('import', 'courses term#' . $termId . ' rows=' . ($count - $same));
+        return ['text' => Page::l('import_done', $count - $same) . self::merged($same), 'notes' => Periods::alerts($term, $grades)];
     }
 
     /** 一個學生只對應一個帳號，一個帳號也只能是一位學生。已綁定者不更換；更換只能由 Bindings::update() 進行。 */

@@ -9,3 +9,6 @@ define('_MI_ROKIGRADES_UPGRADE_FAILED', '成績系統資料表升級失敗，請
 define('_MI_ROKIGRADES_SCHOOL_CODE', '學校代碼');
 define('_MI_ROKIGRADES_SCHOOL_CODE_DESC', '六位數學校代碼。只有此校學生用臺南市 OpenID 登入時才會自動綁定；留空則不自動綁定。');
 define('_MI_ROKIGRADES_SETTINGS', '成績設定');
+define('_MI_ROKIGRADES_MASK_STUDENTS', '匯入學生時遮蔽姓名');
+define('_MI_ROKIGRADES_MASK_TEACHERS', '匯入教師時遮蔽姓名');
+define('_MI_ROKIGRADES_MASK_DESC', '開啟時只存遮蔽後的姓名（例如「王O明」）。與匯入頁上的勾選是同一個設定。');

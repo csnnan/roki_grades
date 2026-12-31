@@ -54,6 +54,7 @@ CREATE TABLE roki_grades_classes (
  name varchar(40) NOT NULL,
  homeroom_uid int unsigned NOT NULL DEFAULT 0,
  homeroom_name varchar(60) NOT NULL DEFAULT '',
+ homeroom_key char(64) NOT NULL DEFAULT '',
  PRIMARY KEY (id),
  UNIQUE KEY term_name (term_id,name),
  KEY homeroom (homeroom_uid)
@@ -66,6 +67,7 @@ CREATE TABLE roki_grades_students (
  uid int unsigned NULL DEFAULT NULL,
  auto_bind tinyint unsigned NOT NULL DEFAULT 1,
  openid varchar(20) NULL DEFAULT NULL,
+ name_key char(64) NOT NULL DEFAULT '',
  PRIMARY KEY (id),
  UNIQUE KEY openid (openid),
  UNIQUE KEY student_no (student_no),
@@ -116,6 +118,7 @@ CREATE TABLE roki_grades_courses (
  periods decimal(4,2) NOT NULL,
  teacher_uid int unsigned NOT NULL DEFAULT 0,
  teacher_name varchar(60) NOT NULL DEFAULT '',
+ teacher_key char(64) NOT NULL DEFAULT '',
  city_weight decimal(4,2) NULL,
  PRIMARY KEY (id),
  UNIQUE KEY class_subject (class_id,subject_id),
@@ -245,4 +248,13 @@ CREATE TABLE roki_grades_parent_attempts (
  PRIMARY KEY (id),
  KEY subject_id (subject,id),
  KEY created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE roki_grades_teachers (
+ id int unsigned NOT NULL AUTO_INCREMENT,
+ account varchar(60) NOT NULL,
+ name varchar(60) NOT NULL,
+ name_key char(64) NOT NULL DEFAULT '',
+ PRIMARY KEY (id),
+ UNIQUE KEY account (account)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

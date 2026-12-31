@@ -4,7 +4,7 @@ namespace XoopsModules\Roki_grades;
 use Xmf\Request;
 
 /**
- * 臺南市 OpenID 首次登入自動綁定。只採用本次回應中已簽章的資料；
+ * 臺南市 OpenID 登入時自動綁定學生，並接上教師的課程與導師班。只採用本次回應中已簽章的資料；
  * 使用者可自行修改 XOOPS 個人資料，因此不可讀 users 的姓名、學校與班級來判斷身分。
  */
 final class Openid
@@ -22,12 +22,22 @@ final class Openid
             return;
         }
         $from = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? 'POST' : 'GET';
-        $person = self::person(self::attributes(Request::get($from, Request::MASK_ALLOW_RAW)));
+        $attributes = self::attributes(Request::get($from, Request::MASK_ALLOW_RAW));
+        $teacher = self::teacher($attributes);
+        $person = $teacher ?? self::person($attributes);
         $school = trim((string)self::school());
         if (!$person || $school === '' || $person['school'] !== $school) { return; }
         $uid = (int)$_SESSION['xoopsUserId'];
         if (strcasecmp(Page::names([$uid])[$uid] ?? '', $person['account'] . '_tn') !== 0) { return; }
-        self::bind($uid, $person);
+        if ($teacher) { Teachers::link($uid, $teacher['account']); } else { self::bind($uid, $person); }
+    }
+
+    /** @return array{account:string,school:string}|null 教師的帳號與學校；學生或其他信箱為 null */
+    public static function teacher(array $attributes): ?array
+    {
+        $mail = trim($attributes['contact/email'] ?? '');
+        $account = str_contains($mail, '@') ? Teachers::account($mail) : '';
+        return $account === '' ? null : ['account' => $account, 'school' => trim($attributes['tw/school/id'] ?? '')];
     }
 
     private static function school()
@@ -88,12 +98,12 @@ final class Openid
         Db::transaction(static function () use ($uid, $person) {
             if (Db::row('SELECT id FROM {students} WHERE uid=?', $uid)) { return; }
             $term = Terms::pick(0);
-            $rows = $term ? Db::rows('SELECT s.id,s.name,s.uid,s.auto_bind,s.openid FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
+            $rows = $term ? Db::rows('SELECT s.id,s.name,s.name_key,s.uid,s.auto_bind,s.openid FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
                 WHERE e.term_id=? AND e.active=1 AND s.openid=?', (int)$term['id'], $person['account']) : [];
-            $rows = $rows || !$term ? $rows : Db::rows('SELECT s.id,s.name,s.uid,s.auto_bind,s.openid,k.name AS class_name FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
+            $rows = $rows || !$term ? $rows : Db::rows('SELECT s.id,s.name,s.name_key,s.uid,s.auto_bind,s.openid,k.name AS class_name FROM {enrollments} e JOIN {students} s ON s.id=e.student_id
                 JOIN {classes} k ON k.id=e.class_id WHERE e.term_id=? AND e.active=1 AND k.grade=?', (int)$term['id'], $person['grade']);
             $rows = array_values(array_filter($rows, static fn($row) => $row['openid'] === $person['account'] || (self::class_no($row['class_name'], $person['grade']) === $person['class_no']
-                && self::same_name($row['name'], $person['name']))));
+                && Mask::of($row['name'], $row['name_key']) === Mask::key($person['name']))));
             $reason = count($rows) === 1 ? '' : ($rows ? 'many' : 'unmatched');
             // 名冊已登記這位學生的帳號時，同班同名的其他帳號不能綁定。
             if ($reason === '' && ($rows[0]['openid'] ?? $person['account']) !== $person['account']) { $reason = 'other'; }
@@ -104,7 +114,7 @@ final class Openid
             }
             Db::exec('INSERT INTO {pending} (uid,name,grade,class_no,reason,seen_at) VALUES ?
                 ON DUPLICATE KEY UPDATE name=VALUES(name),grade=VALUES(grade),class_no=VALUES(class_no),reason=VALUES(reason),seen_at=VALUES(seen_at)',
-                [$uid, $person['name'], $person['grade'], $person['class_no'], $reason, time()]);
+                [$uid, Mask::store('students', $person['name'])[0], $person['grade'], $person['class_no'], $reason, time()]);
         });
     }
 }

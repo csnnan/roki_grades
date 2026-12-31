@@ -11,6 +11,7 @@
 <{/if}>
 <div class="rg-main">
 <{* 沒有選單的頁面由各自的樣板顯示錯誤，這裡再顯示會重複。 *}><{if $rg.menu|default:[] and $rg.error|default:''}><div id="rg-error" class="rg-error" role="alert"><{$rg.error}></div><{/if}>
+<{if $rg.done|default:[]}><div class="rg-guide" role="status"><div><p><strong><{$rg.done.text}></strong></p><p><{$smarty.const._MD_ROKIGRADES_IMPORT_NOTES}></p><ul><{foreach $rg.done.notes as $x}><li><{$x}></li><{/foreach}></ul></div></div><{/if}>
 <{if $rg.guide|default:[]}><div class="rg-guide"><p><strong><{$rg.guide.text}></strong> <span class="rg-guide-state <{$rg.guide.state}>"><{if $rg.guide.state == 'done'}><{$smarty.const._MD_ROKIGRADES_SETUP_DONE}><{elseif $rg.guide.state == 'check'}><{$smarty.const._MD_ROKIGRADES_SETUP_CHECK}><{else}><{$smarty.const._MD_ROKIGRADES_STATE_INCOMPLETE}><{/if}></span><{if $rg.guide.state != 'done'}><br><small><{$rg.guide.help}></small><{/if}></p><{if $rg.guide.next}><a class="btn btn-primary" href="<{$rg_base}><{$rg.guide.next.path}>"><{$rg.guide.next.name}></a><{/if}></div><{/if}>
 <{include file="db:op_roki_grades_`$rg.now_op`.tpl"}>
 <{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>

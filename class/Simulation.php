@@ -55,7 +55,7 @@ final class Simulation
             if (!is_object($user) || !$user->isActive()) { throw Failure::of('simulate_missing'); }
             if ($uid === Access::actor()) { throw Failure::of('simulate_self'); }
             // 只被授權模擬的人若能變成管理者，就等於取得全部權限。
-            if (Access::manages($user) && !Access::manages(Access::real())) { throw Failure::of('simulate_admin'); }
+            if ((Access::manages($user) && !Access::manages(Access::real())) || (Access::owns($user) && !Access::owns(Access::real()))) { throw Failure::of('simulate_admin'); }
             $name = $name ?: (string)$user->getVar('uname', 'n');
         }
         return ['kind' => $kind, 'id' => $id, 'user' => $user, 'name' => $name];
@@ -133,14 +133,14 @@ final class Simulation
         $managers = [];
         foreach (Rights::holders() as $uid => $role) {
             $roles[$uid][] = Page::l($role);
-            if ($role === 'simulate_manager') { $managers[$uid] = true; }
+            if ($role === 'simulate_manager' ? !Access::owns(Access::real()) : $role === 'simulate_manager_named' && !Access::manages(Access::real())) { $managers[$uid] = true; }
         }
         foreach (Db::rows('SELECT homeroom_uid AS uid,name FROM {classes} WHERE term_id=? AND homeroom_uid>0 ORDER BY grade,name', $termId) as $row) { $rooms[(int)$row['uid']][] = $row['name']; }
         foreach ($rooms ?? [] as $uid => $names) { $roles[$uid][] = Page::l('simulate_homeroom', implode('、', $names)); }
         foreach (Db::rows('SELECT teacher_uid AS uid,COUNT(*) AS n FROM {courses} WHERE term_id=? AND teacher_uid>0 GROUP BY teacher_uid', $termId) as $row) { $roles[(int)$row['uid']][] = Page::l('simulate_courses', $row['n']); }
         foreach (Db::rows('SELECT uid,COUNT(*) AS n FROM {guardians} GROUP BY uid') as $row) { $roles[(int)$row['uid']][] = Page::l('simulate_children', $row['n']); }
         unset($roles[Access::actor()]);
-        if (!Access::manages(Access::real())) { $roles = array_diff_key($roles, $managers); }
+        $roles = array_diff_key($roles, $managers);
         $list = [];
         foreach (Page::names(array_keys($roles)) as $uid => $name) { $list[] = ['id' => $uid, 'name' => $name, 'roles' => implode('；', $roles[$uid])]; }
         usort($list, static fn($a, $b) => strnatcasecmp($a['name'], $b['name']));

@@ -1,7 +1,7 @@
 <{if !$rg.term}><p><{$smarty.const._MD_ROKIGRADES_TERM_MISSING}></p><{else}>
 <{include file="db:sub_roki_grades_term.tpl" page="subjects.php"}>
 <{assign var=act value="`$rg_base`subjects.php?term=`$rg.term.id`&amp;grade=`$rg.grade`"}>
-<p><{$smarty.const._AM_ROKIGRADES_BACKEND_NAMES}><{if $rg.can.permissions}> <a href="<{$rg_base}>admin/index.php?term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_BACKEND}></a><{/if}></p>
+<p><{$smarty.const._AM_ROKIGRADES_BACKEND_NAMES}><{if $rg.owner}> <a href="<{$rg_base}>admin/index.php?term=<{$rg.term.id}>"><{$smarty.const._AM_ROKIGRADES_BACKEND}></a><{/if}></p>
 <h3><{$smarty.const._AM_ROKIGRADES_RULES}></h3>
 <ul class="rg-links"><{foreach $rg.grades as $g}><li><a href="<{$rg_base}>subjects.php?term=<{$rg.term.id}>&amp;grade=<{$g}>"<{if $g == $rg.grade}> class="on" aria-current="page"<{/if}>><{$g}> <{$smarty.const._AM_ROKIGRADES_GRADE}></a></li><{/foreach}></ul>
 <{if $rg.locked}><div class="rg-note"><{$smarty.const._AM_ROKIGRADES_RULE_LOCKED}></div><{else}><p><{$smarty.const._AM_ROKIGRADES_RULES_HELP}></p><p><{$smarty.const._AM_ROKIGRADES_WEIGHT_HELP}></p><{/if}>

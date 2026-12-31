@@ -1,5 +1,5 @@
 <?php
-/** 各群組的功能權限；只限模組管理者。學校代碼在站台後台。 */
+/** 各群組的功能權限；只限管理者。學校代碼在站台後台。 */
 use Xmf\Request;
 use XoopsModules\Roki_grades\{Failure, Page, Rights};
 

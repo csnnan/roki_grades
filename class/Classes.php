@@ -19,9 +19,9 @@ final class Classes
 
     public static function get_all(int $termId): array
     {
-        $classes = Db::rows('SELECT k.id,k.term_id,k.grade,k.name,k.homeroom_uid,k.homeroom_name,COUNT(e.id) AS total FROM {classes} k
+        $classes = Db::rows('SELECT k.id,k.term_id,k.grade,k.name,k.homeroom_uid,k.homeroom_name,k.homeroom_key,COUNT(e.id) AS total FROM {classes} k
             LEFT JOIN {enrollments} e ON e.class_id=k.id AND e.active=1 WHERE k.term_id=?
-            GROUP BY k.id,k.term_id,k.grade,k.name,k.homeroom_uid,k.homeroom_name ORDER BY k.grade,k.name', $termId);
+            GROUP BY k.id,k.term_id,k.grade,k.name,k.homeroom_uid,k.homeroom_name,k.homeroom_key ORDER BY k.grade,k.name', $termId);
         $names = Page::names(array_column($classes, 'homeroom_uid'));
         foreach ($classes as &$class) { $class['homeroom'] = $names[(int)$class['homeroom_uid']] ?? ''; }
         return $classes;
@@ -74,7 +74,7 @@ final class Classes
     {
         $uid = Page::account($uname);
         // 換了帳號就清掉課表匯入的導師姓名，以免名稱與帳號不是同一人。
-        Db::exec("UPDATE {classes} SET homeroom_name=IF(homeroom_uid=?,homeroom_name,''),homeroom_uid=? WHERE id=?", $uid, $uid, (int)$class['id']);
+        Db::exec("UPDATE {classes} SET homeroom_name=IF(homeroom_uid=?,homeroom_name,''),homeroom_key=IF(homeroom_uid=?,homeroom_key,''),homeroom_uid=? WHERE id=?", $uid, $uid, $uid, (int)$class['id']);
         Db::audit('homeroom', $class['name'] . ' ' . ($uname === '' ? '-' : $uname));
     }
 

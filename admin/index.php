@@ -1,7 +1,7 @@
 <?php
-/** 站台後台：學校代碼、學制、各年級科目名稱與教育局科目代號。只限模組管理者；其他管理功能都在前台。 */
+/** 站台後台：指定管理者、學校代碼、學制、各年級科目名稱與教育局科目代號。只限模組管理者；其他管理功能都在前台。 */
 use Xmf\Request;
-use XoopsModules\Roki_grades\{Access, Catalog, Failure, Page, Rights, Sheet, Simulation, Subjects, Terms, Upload};
+use XoopsModules\Roki_grades\{Access, Catalog, Failure, Managers, Page, Rights, Sheet, Simulation, Subjects, Terms, Upload};
 
 // cp_header.php 會核對模組管理權。
 require_once dirname(__DIR__, 3) . '/include/cp_header.php';
@@ -9,6 +9,8 @@ require_once dirname(__DIR__) . '/preloads/autoloader.php';
 xoops_loadLanguage('main', 'roki_grades');
 Simulation::verify();
 Page::allow('permissions');
+// 模擬指定的管理者時也不能使用這一頁。
+if (!Access::owns(Access::user())) { Page::go('index.php', Page::l('denied')); }
 Page::alive(XOOPS_URL . '/user.php', Access::actor() . Simulation::key());
 $error = '';
 $term = null;
@@ -20,6 +22,16 @@ try {
         case 'school_update':
             Page::check();
             Rights::saveSchool(Page::text('school', 10));
+            Page::go($back, Page::l('saved'));
+            break;
+        case 'manager_store':
+            Page::check();
+            Managers::add(Page::text('uname', 2000));
+            Page::go($back, Page::l('saved'));
+            break;
+        case 'manager_destroy':
+            Page::check();
+            Managers::remove(Page::int('manager', 'POST'));
             Page::go($back, Page::l('saved'));
             break;
         case 'level_update':
@@ -51,5 +63,5 @@ try {
 } catch (Failure $e) {
     $error = $e->getMessage();
 }
-Page::backend('settings', ['error' => $error, 'school' => Rights::school(), 'terms' => Terms::all(), 'term' => $term]
+Page::backend('settings', ['error' => $error, 'school' => Rights::school(), 'managers' => Managers::get_all(), 'owners' => Managers::owners(), 'terms' => Terms::all(), 'term' => $term]
     + ($term ? ['levels' => Subjects::levels($term), 'grades' => Upload::form($term), 'catalog' => Catalog::get_all($term), 'columns' => Catalog::columns(), 'gaps' => Upload::gaps($term)] : []));

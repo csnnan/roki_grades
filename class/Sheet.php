@@ -200,6 +200,32 @@ final class Sheet
         return $records;
     }
 
+    /**
+     * 由網頁複製貼上的表格，可分多次貼在同一張或不同工作表：略過標題之前的列、重複的標題列與空白列。
+     * @param array $marks 辨認標題列的欄位鍵；標題內的換行與空白不計
+     */
+    public static function pasted(array $sheets, array $titles, array $marks): array
+    {
+        $records = [];
+        $marked = array_map(static fn($key) => $titles[$key], $marks);
+        foreach ($sheets as $name => $rows) {
+            $top = null;
+            foreach ($rows as $number => $row) {
+                $head = array_map(static fn($value) => (string)preg_replace('/[\s\x{00A0}\x{3000}]+/u', '', $value), $row);
+                if (array_diff($marked, $head)) {
+                    if ($top === null) { unset($rows[$number]); }
+                    continue;
+                }
+                if ($top === null) { $rows[$number] = $head; $top = $number; } else { unset($rows[$number]); }
+            }
+            if ($top === null) { continue; }
+            foreach (self::records($rows, $titles, array_keys($titles)) as $number => $record) {
+                if (implode('', $record) !== '') { $records[$name === array_key_first($sheets) ? $number : $name . '!' . $number] = $record; }
+            }
+        }
+        return $records;
+    }
+
     /** 所有文字以 inlineStr 寫入，Excel 不會把內容當公式執行。 */
     public static function build(array $rows): string
     {

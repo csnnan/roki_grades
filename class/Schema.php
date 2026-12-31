@@ -5,7 +5,7 @@ namespace XoopsModules\Roki_grades;
 final class Schema
 {
     /** 1.3.0 起陸續新增的資料表；舊資料庫缺少時由升級程式建立。 */
-    public const ADDED = ['pending', 'parents', 'parent_students', 'parent_sessions', 'parent_attempts', 'term_subjects', 'periods'];
+    public const ADDED = ['pending', 'parents', 'parent_students', 'parent_sessions', 'parent_attempts', 'term_subjects', 'periods', 'teachers'];
     private const COLUMNS = [
         ['students', 'auto_bind', 'tinyint unsigned NOT NULL DEFAULT 1'],
         ['students', 'openid', 'varchar(20) NULL DEFAULT NULL UNIQUE'],
@@ -19,6 +19,10 @@ final class Schema
         ['classes', 'homeroom_name', "varchar(60) NOT NULL DEFAULT ''"],
         ['courses', 'teacher_name', "varchar(60) NOT NULL DEFAULT ''"],
         ['courses', 'city_weight', 'decimal(4,2) NULL'],
+        ['students', 'name_key', "char(64) NOT NULL DEFAULT ''"],
+        ['teachers', 'name_key', "char(64) NOT NULL DEFAULT ''"],
+        ['classes', 'homeroom_key', "char(64) NOT NULL DEFAULT ''"],
+        ['courses', 'teacher_key', "char(64) NOT NULL DEFAULT ''"],
         ['scores', 'part', 'tinyint unsigned NOT NULL DEFAULT 0'],
     ];
 

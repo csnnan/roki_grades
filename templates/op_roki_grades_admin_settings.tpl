@@ -51,7 +51,22 @@
 <td><{if $s.first}><input class="score" name="code[<{$g.grade}>][<{$s.id}>]" value="<{$s.code}>" inputmode="numeric" maxlength="4" aria-label="<{$g.grade}> <{$smarty.const._AM_ROKIGRADES_GRADE}> <{$s.label}> <{$smarty.const._AM_ROKIGRADES_UPLOAD_CODES}>"><{if $s.merged}> <{$s.label}><{/if}><{else}><{$s.label|string_format:$smarty.const._AM_ROKIGRADES_BACKEND_MERGED}><{/if}></td></tr><{/foreach}>
 <{if $g.locked}><tr><td colspan="3"><{$smarty.const._AM_ROKIGRADES_BACKEND_LOCKED}></td></tr><{/if}></tbody></table><{/foreach}></div>
 <input type="hidden" name="complete" value="1"><button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form><{/if}>
-</section><{/if}><{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>
+</section><{/if}>
+<section class="rg-admin-card" aria-labelledby="rg-admin-managers">
+<div class="rg-card-head"><h4 id="rg-admin-managers"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><{$smarty.const._AM_ROKIGRADES_MANAGERS}></h4></div>
+<p><{$smarty.const._AM_ROKIGRADES_MANAGERS_HELP}></p>
+<{if $rg.managers}><div class="rg-grades"><table class="outer"><caption style="caption-side: top;"><{$smarty.const._AM_ROKIGRADES_MANAGERS_NOW}></caption>
+<thead><tr><th scope="col"><{$smarty.const._AM_ROKIGRADES_MANAGERS_ACCOUNT}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_NAME}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_ACTION}></th></tr></thead><tbody>
+<{foreach $rg.managers as $m}><tr><th scope="row"><{$m.name}></th><td><{$m.real}></td><td><form method="post" action="<{$rg_base}>admin/index.php<{if $rg.term}>?term=<{$rg.term.id}><{/if}>"><{$rg_token}><input type="hidden" name="manager" value="<{$m.id}>"><button type="submit" class="btn btn-secondary" name="op" value="manager_destroy"><{$smarty.const._AM_ROKIGRADES_MANAGERS_REMOVE}><span class="visually-hidden"> <{$m.name}></span></button></form></td></tr><{/foreach}>
+</tbody></table></div><{else}><p><{$smarty.const._AM_ROKIGRADES_MANAGERS_NONE}></p><{/if}>
+<form method="post" action="<{$rg_base}>admin/index.php<{if $rg.term}>?term=<{$rg.term.id}><{/if}>"><{$rg_token}><input type="hidden" name="op" value="manager_store">
+<p><label for="rg-managers"><{$smarty.const._AM_ROKIGRADES_MANAGERS_ADD}></label><textarea id="rg-managers" class="form-control" name="uname" rows="4" maxlength="2000" required></textarea></p>
+<button type="submit" class="btn btn-primary"><{$smarty.const._AM_ROKIGRADES_MANAGERS_STORE}></button></form>
+<div class="rg-grades"><table class="outer"><caption style="caption-side: top;"><{$smarty.const._AM_ROKIGRADES_MANAGERS_OWNERS}></caption>
+<thead><tr><th scope="col"><{$smarty.const._AM_ROKIGRADES_MANAGERS_ACCOUNT}></th><th scope="col"><{$smarty.const._MD_ROKIGRADES_NAME}></th><th scope="col"><{$smarty.const._AM_ROKIGRADES_MANAGERS_FROM}></th></tr></thead><tbody>
+<{foreach $rg.owners as $m}><tr><th scope="row"><{$m.name}></th><td><{$m.real}></td><td><{$m.groups}></td></tr><{/foreach}>
+</tbody></table></div><p><{$smarty.const._AM_ROKIGRADES_MANAGERS_OWNERS_HELP}></p>
+</section><{* 隱藏的提示放最後，放前面會使標題不再是第一個子元素而改變間距。 *}>
 <{if $rg_op}><div id="rg-old" hidden data-op="<{$rg_op}>" data-field="<{$rg_field}>" data-old="<{$rg_old}>"></div><{/if}>
 <{if $rg_login}><div id="rg-expired" data-who="<{$rg_who}>" class="rg-error" role="alert" tabindex="-1" hidden><{$smarty.const._MD_ROKIGRADES_LOGIN_EXPIRED}> <a href="<{$rg_login}>" target="_blank" rel="noopener"><{$smarty.const._MD_ROKIGRADES_LOGIN_AGAIN}></a></div><{/if}>
 </div>

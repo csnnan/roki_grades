@@ -9,4 +9,4 @@
 </tbody></table></div><input type="hidden" name="complete" value="1">
 <button type="submit" class="btn btn-primary"><{$smarty.const._MD_ROKIGRADES_SAVE}></button></form>
 <{else}><p><{$smarty.const._AM_ROKIGRADES_PERMISSIONS_NONE}></p><{/if}>
-<p><{$smarty.const._AM_ROKIGRADES_BACKEND_PLACE}> <a href="<{$rg_base}>admin/index.php"><{$smarty.const._AM_ROKIGRADES_BACKEND}></a></p>
+<p><{$smarty.const._AM_ROKIGRADES_BACKEND_PLACE}><{if $rg.owner}> <a href="<{$rg_base}>admin/index.php"><{$smarty.const._AM_ROKIGRADES_BACKEND}></a><{/if}></p>
